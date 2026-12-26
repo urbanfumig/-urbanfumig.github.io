@@ -8,23 +8,18 @@
   <meta property="og:title" content="Tienes un sobre de Santa Claus" />
   <meta property="og:description" content="Para Deisy Nieto & Jesús Hurtado · Ingresa tu clave secreta para descubrir tu regalo de Navidad." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#19080A" />
+  <meta name="theme-color" content="#140709" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Navidad (Pantalla bloqueada) */
-      --xmas-bg: #150709;
-      --xmas-bg-2: #2B0B10;
+      --xmas-bg: #140709;
       --xmas-gold: #E9C46A;
-      --xmas-gold-soft: #F6DF9F;
       --xmas-cream: #FBF4E6;
       --xmas-red: #B91C1C;
 
-      /* Rawayana - ¿Dónde es el after? (Revelación) */
       --rawa-mustard: #E4AE33;
-      --rawa-mustard-deep: #D49A22;
       --rawa-red: #DF2014;
       --rawa-red-dark: #A9150C;
       --rawa-ink: #17120F;
@@ -32,85 +27,198 @@
       --rawa-white: #FFFDF7;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      min-height: 100%;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--xmas-bg);
       color: var(--xmas-cream);
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      touch-action: pan-y;
     }
 
-    body.unlocked {
-      background: var(--rawa-mustard);
-      color: var(--rawa-ink);
-    }
-
-    /* ========================
-       CANVAS DE EFECTOS
-    ======================== */
     #fx-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 40;
+      z-index: 60;
     }
 
-    /* ========================
-       PANTALLA 1: CARTA DE SANTA
-    ======================== */
-    #lock-screen {
-      position: relative;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 18px;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(233, 196, 106, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 82% 85%, rgba(185, 28, 28, 0.28) 0%, transparent 50%),
-        linear-gradient(165deg, #160608 0%, #2B0B10 52%, #130608 100%);
-      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 10;
-    }
-
-    #lock-screen.opening {
+    .cinema-flash {
+      position: fixed;
+      inset: 0;
+      background: #FFF9E6;
       opacity: 0;
-      transform: scale(1.06);
+      pointer-events: none;
+      z-index: 85;
+      transition: opacity 0.25s ease-out;
+    }
+    .cinema-flash.boom {
+      opacity: 1;
+      transition: opacity 0.04s ease-in;
+    }
+
+    /* =====================================================
+       BARRA SUPERIOR FLOTANTE (VISIBLE TRAS DESBLOQUEAR)
+    ====================================================== */
+    .stage-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      padding: 12px 24px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       pointer-events: none;
     }
 
-    #lock-screen.hidden {
+    .stage-hud.visible {
+      display: flex;
+    }
+
+    .hud-left,
+    .hud-right {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(23, 18, 15, 0.84);
+      border: 1.5px solid rgba(246, 207, 101, 0.45);
+      border-radius: 999px;
+      padding: 7px 13px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(250, 245, 230, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .hud-dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: #F6CF65;
+    }
+
+    .music-pill {
       display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(23, 18, 15, 0.92);
+      border: 1.5px solid #F6CF65;
+      border-radius: 999px;
+      padding: 5px 6px 5px 13px;
+      color: var(--rawa-cream);
+      box-shadow: 3px 3px 0 rgba(223, 32, 20, 0.9);
+      backdrop-filter: blur(8px);
+    }
+
+    .music-pill.visible {
+      display: inline-flex;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      width: 15px;
+      flex-shrink: 0;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      background: #F6CF65;
+      border-radius: 2px;
+      height: 4px;
+    }
+
+    .music-pill.playing .eq-bars span:nth-child(1) { animation: eq1 0.6s ease-in-out infinite; }
+    .music-pill.playing .eq-bars span:nth-child(2) { animation: eq2 0.46s ease-in-out infinite; }
+    .music-pill.playing .eq-bars span:nth-child(3) { animation: eq3 0.7s ease-in-out infinite; }
+
+    @keyframes eq1 { 0%,100% { height: 4px; } 50% { height: 14px; } }
+    @keyframes eq2 { 0%,100% { height: 13px; } 50% { height: 4px; } }
+    @keyframes eq3 { 0%,100% { height: 6px; } 50% { height: 13px; } }
+
+    .music-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFDF7;
+      white-space: nowrap;
+    }
+
+    .music-btn {
+      background: var(--rawa-red);
+      color: #FFFDF7;
+      border: 1.5px solid #FFFDF7;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* =====================================================
+       PANTALLA 0: SOBRE HORIZONTAL SELLADO DE SANTA
+    ====================================================== */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(233, 196, 106, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(185, 28, 28, 0.30) 0%, transparent 50%),
+        linear-gradient(145deg, #160608 0%, #2B0B10 52%, #130608 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #lock-screen.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      visibility: hidden;
     }
 
     .envelope-card {
       position: relative;
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #FBF4E4 0%, #F4E8CE 100%);
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      background: linear-gradient(160deg, #FBF4E4 0%, #F3E5C8 100%);
       color: #201512;
-      border-radius: 22px;
-      padding: 36px 26px 30px;
-      border: 2px solid rgba(233, 196, 106, 0.7);
-      box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.55),
-        0 0 0 8px rgba(233, 196, 106, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      text-align: center;
+      border-radius: 24px;
+      border: 2px solid rgba(233, 196, 106, 0.78);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.62), 0 0 0 8px rgba(233, 196, 106, 0.08);
       overflow: hidden;
     }
 
-    /* Borde postal navideño superior e inferior */
     .envelope-card::before,
     .envelope-card::after {
       content: "";
@@ -125,10 +233,28 @@
         #165B33 24px 38px,
         #FBF4E4 38px 48px
       );
-      opacity: 0.92;
+      z-index: 2;
     }
     .envelope-card::before { top: 0; }
     .envelope-card::after { bottom: 0; }
+
+    .envelope-left {
+      padding: 44px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      border-right: 2px dashed rgba(125, 93, 40, 0.32);
+    }
+
+    .envelope-right {
+      padding: 44px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(255, 253, 248, 0.45);
+    }
 
     .postmark {
       display: inline-flex;
@@ -146,35 +272,28 @@
       background: rgba(185, 28, 28, 0.05);
     }
 
-    .wax-seal-wrap {
+    .seal-and-heading {
       display: flex;
-      justify-content: center;
-      margin-bottom: 18px;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
     }
 
     .wax-seal {
-      width: 78px;
-      height: 78px;
+      width: 70px;
+      height: 70px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #E13A2F 0%, #A91616 62%, #6E0B0B 100%);
       border: 3px solid #D9A74A;
-      box-shadow:
-        0 10px 22px rgba(110, 11, 11, 0.42),
-        inset 0 2px 6px rgba(255, 224, 150, 0.45),
-        inset 0 -4px 8px rgba(45, 0, 0, 0.45);
+      box-shadow: 0 10px 22px rgba(110, 11, 11, 0.42), inset 0 2px 6px rgba(255, 224, 150, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       animation: sealFloat 3.4s ease-in-out infinite;
     }
 
-    .wax-seal svg {
-      width: 36px;
-      height: 36px;
-      fill: #F7DC94;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-    }
+    .wax-seal svg { width: 32px; height: 32px; fill: #F7DC94; }
 
     @keyframes sealFloat {
       0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -182,61 +301,58 @@
     }
 
     .xmas-eyebrow {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
       color: #7D5D28;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .xmas-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(27px, 6.8vw, 34px);
-      line-height: 1.15;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.1;
       color: #1D1210;
-      margin-bottom: 10px;
     }
 
     .xmas-recipients {
       display: inline-block;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #9E1B1B;
-      background: rgba(185, 28, 28, 0.08);
-      padding: 6px 14px;
+      background: rgba(185, 28, 28, 0.09);
+      border: 1px solid rgba(185, 28, 28, 0.18);
+      padding: 7px 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
-      letter-spacing: 0.02em;
+      margin-bottom: 12px;
     }
 
     .xmas-copy {
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.55;
       color: #4D3F37;
-      margin-bottom: 24px;
     }
 
-    .pass-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .right-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #7D5D28;
+      margin-bottom: 10px;
     }
 
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
+    .pass-form { display: flex; flex-direction: column; gap: 12px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
 
     .pass-input {
       width: 100%;
       padding: 15px 46px 15px 16px;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-align: center;
       text-transform: uppercase;
       color: #1D1210;
@@ -244,20 +360,9 @@
       border: 2px solid #D4BC8B;
       border-radius: 14px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .pass-input::placeholder {
-      text-transform: none;
-      letter-spacing: 0.01em;
-      font-weight: 400;
-      color: #9C8B76;
-    }
-
-    .pass-input:focus {
-      border-color: #B91C1C;
-      box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.14);
-    }
+    .pass-input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 400; color: #9C8B76; }
+    .pass-input:focus { border-color: #B91C1C; box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.14); }
 
     .toggle-eye {
       position: absolute;
@@ -268,34 +373,22 @@
       color: #7D6A58;
       padding: 6px;
       display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .unlock-btn {
       width: 100%;
-      padding: 16px 20px;
+      padding: 15px 20px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #C71F1F 0%, #961313 100%);
       color: #FFF9EC;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(150, 19, 19, 0.38);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
-    }
-
-    .unlock-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    .unlock-btn:active {
-      transform: translateY(1px) scale(0.99);
     }
 
     .error-msg {
@@ -303,17 +396,13 @@
       font-size: 13px;
       font-weight: 600;
       color: #B91C1C;
-      margin-top: 2px;
+      text-align: center;
       opacity: 0;
-      transition: opacity 0.2s ease;
     }
-
-    .error-msg.visible {
-      opacity: 1;
-    }
+    .error-msg.visible { opacity: 1; }
 
     .xmas-footer {
-      margin-top: 14px;
+      margin-top: 6px;
       font-size: 12px;
       color: #84705B;
       display: flex;
@@ -329,81 +418,275 @@
       60% { transform: translateX(-6px); }
       80% { transform: translateX(6px); }
     }
+    .shake { animation: shake 0.4s ease; }
 
-    .shake {
-      animation: shake 0.4s ease;
+    /* =====================================================
+       PISTA HORIZONTAL DE PANTALLAS (LANDING HORIZONTAL)
+    ====================================================== */
+    #horizontal-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #horizontal-stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slides-track {
+      display: flex;
+      width: 500vw;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      width: 100vw;
+      height: 100%;
+      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 36px 56px;
+    }
+
+    /* Botón/Indicador "DESLIZA →" animado */
+    .swipe-cta {
+      position: relative;
+      z-index: 15;
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 28px;
+      border-radius: 999px;
+      border: 2px solid #F6CF65;
+      background: rgba(23, 18, 15, 0.88);
+      color: #F6CF65;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(14px, 2vw, 17px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 4px 4px 0 rgba(223, 32, 20, 0.9);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .swipe-cta:hover {
+      transform: translateX(4px);
+      background: #17120F;
+    }
+
+    .swipe-cta.light-surface {
+      background: var(--rawa-ink);
+      color: #F6CF65;
+      border-color: var(--rawa-ink);
+      box-shadow: 5px 5px 0 var(--rawa-red);
+    }
+
+    .swipe-arrow {
+      display: inline-flex;
+      align-items: center;
+      animation: nudgeRight 1.15s ease-in-out infinite;
+    }
+
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(7px); }
+    }
+
+    .swipe-subhint {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.65;
     }
 
     /* ========================
-       PANTALLA 2: REVELACIÓN RAWAYANA
+       SLIDES 1 & 2: CINE 35MM SUSPENSE
     ======================== */
-    #reveal-screen {
-      display: none;
+    .slide-cinema-intro {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(233, 196, 106, 0.14) 0%, rgba(16, 13, 11, 0.96) 62%, #090807 100%);
+      color: #FBF4E6;
+      text-align: center;
+    }
+
+    .film-frame-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+      opacity: 0.16;
+      mix-blend-mode: overlay;
+    }
+
+    .film-sprockets-left,
+    .film-sprockets-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      opacity: 0.35;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0 18px,
+        rgba(246, 207, 101, 0.45) 18px 40px,
+        transparent 40px 58px
+      );
+    }
+    .film-sprockets-left { left: 10px; }
+    .film-sprockets-right { right: 10px; }
+
+    .cinema-card {
       position: relative;
-      min-height: 100vh;
-      min-height: 100dvh;
+      z-index: 5;
+      max-width: 860px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cinema-stamp {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #F6CF65;
+      border: 1.5px solid rgba(246, 207, 101, 0.5);
+      border-radius: 999px;
+      padding: 7px 18px;
+      margin-bottom: 22px;
+      background: rgba(246, 207, 101, 0.08);
+    }
+
+    .cinema-big-title {
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: clamp(34px, 7.2vw, 84px);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #FFFDF7;
+      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.7), 4px 4px 0 rgba(223, 32, 20, 0.85);
+      margin-bottom: 18px;
+    }
+
+    .cinema-big-title .accent {
+      color: #F6CF65;
+    }
+
+    .cinema-lead {
+      font-size: clamp(16px, 2.2vw, 22px);
+      line-height: 1.5;
+      color: rgba(251, 244, 230, 0.86);
+      max-width: 640px;
+    }
+
+    /* ========================
+       SLIDE 3: COUNTDOWN 35MM (10..1 + INTRO SE PRESTA)
+    ======================== */
+    .slide-countdown {
+      background: #0D0C0A;
+      padding: 0;
+    }
+
+    #film-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .countdown-caption {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(15, 13, 11, 0.78);
+      border: 1.5px solid rgba(246, 207, 101, 0.45);
+      color: #F6CF65;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ========================
+       SLIDES 4 & 5: ESTÉTICA PÓSTER RAWAYANA HORIZONTAL
+    ======================== */
+    .slide-rawayana {
       background-color: var(--rawa-mustard);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(255, 240, 185, 0.35) 0%, transparent 40%),
-        radial-gradient(circle at 88% 82%, rgba(190, 120, 10, 0.35) 0%, transparent 45%);
+        radial-gradient(circle at 12% 10%, rgba(255, 240, 185, 0.36) 0%, transparent 44%),
+        radial-gradient(circle at 88% 85%, rgba(190, 120, 10, 0.36) 0%, transparent 46%);
       color: var(--rawa-ink);
-      padding: 28px 16px 56px;
-      overflow: hidden;
     }
 
-    #reveal-screen.active {
-      display: block;
-      animation: revealIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes revealIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Grano de póster vintage igual al correo de Rawayana */
     .paper-grain {
-      position: fixed;
+      position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0.22;
       mix-blend-mode: multiply;
-      z-index: 1;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.75'/%3E%3C/svg%3E");
     }
 
-    /* Cintas rojas decorativas del póster oficial */
     .tape {
-      position: fixed;
-      width: 110px;
-      height: 15px;
+      position: absolute;
+      width: 130px;
+      height: 16px;
       background: var(--rawa-red);
       box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-      z-index: 2;
       pointer-events: none;
+      z-index: 2;
     }
-    .tape-1 { top: 24px; right: -22px; transform: rotate(-28deg); }
-    .tape-2 { top: 140px; left: -34px; transform: rotate(15deg); }
-    .tape-3 { bottom: 90px; left: -24px; transform: rotate(24deg); }
-    .tape-4 { bottom: 26px; right: -26px; transform: rotate(-18deg); }
+    .tape-tr { top: 26px; right: -26px; transform: rotate(-28deg); }
+    .tape-bl { bottom: 32px; left: -26px; transform: rotate(22deg); }
 
-    .poster-container {
+    .slide-inner-wide {
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
+      max-width: 1240px;
+      margin: auto;
     }
 
-    /* Cabecera estilo póster */
-    .poster-header {
-      text-align: center;
-      width: 100%;
-      padding-top: 4px;
+    /* SLIDE 4: REVELACIÓN HERO HORIZONTAL */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
     }
 
     .santa-ribbon {
@@ -418,81 +701,50 @@
       text-transform: uppercase;
       padding: 8px 18px;
       border-radius: 8px;
-      margin-bottom: 18px;
-      box-shadow: 3px 3px 0 rgba(223, 32, 20, 0.85);
+      box-shadow: 4px 4px 0 rgba(223, 32, 20, 0.9);
     }
 
-    /* Wordmark RAWAYANA con líneas horizontales estilo tour */
     .rawayana-logo {
-      width: min(350px, 92%);
+      width: min(490px, 100%);
       height: auto;
-      margin: 0 auto 10px;
       display: block;
-    }
-
-    .partner-badges {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--rawa-ink);
-      opacity: 0.82;
-    }
-
-    .partner-pill {
-      border: 1.5px solid var(--rawa-ink);
-      padding: 3px 9px;
-      border-radius: 5px;
-      background: rgba(250, 245, 230, 0.45);
-    }
-
-    .kicker {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--rawa-ink);
-      margin-bottom: 6px;
     }
 
     .hero-headline {
       font-family: 'Archivo Black', Impact, sans-serif;
-      font-size: clamp(36px, 11vw, 56px);
+      font-size: clamp(34px, 4.8vw, 58px);
       line-height: 0.96;
-      letter-spacing: -0.01em;
       color: var(--rawa-red);
       text-transform: uppercase;
       -webkit-text-stroke: 2px var(--rawa-ink);
-      text-shadow: 4px 4px 0 var(--rawa-ink);
-      margin-bottom: 10px;
+      text-shadow: 5px 5px 0 var(--rawa-ink);
     }
 
     .hero-sub {
-      font-size: clamp(15px, 4vw, 18px);
+      font-size: clamp(15px, 1.45vw, 18.5px);
       font-weight: 700;
       color: var(--rawa-ink);
-      max-width: 480px;
-      margin: 0 auto;
-      line-height: 1.4;
+      line-height: 1.45;
+      max-width: 540px;
     }
 
-    /* Tarjeta principal del evento (match exacto al correo de Ticketmundo) */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .event-card {
-      width: 100%;
       background: var(--rawa-cream);
       border: 2.5px solid var(--rawa-ink);
-      border-radius: 18px;
-      padding: 22px 22px 20px;
-      box-shadow: 5px 5px 0 var(--rawa-ink);
+      border-radius: 20px;
+      padding: 22px 22px 18px;
+      box-shadow: 6px 6px 0 var(--rawa-ink);
       text-align: left;
     }
 
     .event-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -502,26 +754,26 @@
 
     .event-tour {
       font-family: 'Archivo Black', sans-serif;
-      font-size: clamp(20px, 5.4vw, 25px);
+      font-size: clamp(19px, 2.2vw, 25px);
       line-height: 1.15;
       color: var(--rawa-ink);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .event-meta {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-bottom: 16px;
+      gap: 9px;
+      padding-bottom: 14px;
       border-bottom: 1.5px dashed rgba(23, 18, 15, 0.22);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .meta-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--rawa-ink);
     }
@@ -541,71 +793,56 @@
     .event-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       text-align: center;
     }
 
     .stat-box {
-      background: rgba(228, 174, 51, 0.16);
-      border: 1.5px solid rgba(23, 18, 15, 0.18);
+      background: rgba(228, 174, 51, 0.18);
+      border: 1.5px solid rgba(23, 18, 15, 0.2);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 9px 8px;
     }
 
     .stat-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #6B5D4D;
-      margin-bottom: 2px;
     }
 
     .stat-val {
       font-family: 'Archivo Black', sans-serif;
-      font-size: 19px;
+      font-size: 16px;
       color: var(--rawa-ink);
-    }
-
-    /* Cuenta regresiva */
-    .countdown-wrap {
-      width: 100%;
-      text-align: center;
-    }
-
-    .countdown-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      color: var(--rawa-ink);
+      margin-top: 2px;
     }
 
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
+      text-align: center;
     }
 
     .cd-unit {
       background: var(--rawa-ink);
       color: var(--rawa-cream);
       border-radius: 14px;
-      padding: 12px 6px 10px;
-      border: 2px solid var(--rawa-ink);
-      box-shadow: 3px 3px 0 rgba(223, 32, 20, 0.9);
+      padding: 11px 6px 9px;
+      box-shadow: 4px 4px 0 rgba(223, 32, 20, 0.92);
     }
 
     .cd-num {
       font-family: 'Archivo Black', sans-serif;
-      font-size: clamp(22px, 6vw, 30px);
+      font-size: clamp(20px, 2.4vw, 28px);
       line-height: 1;
       color: #F6CF65;
     }
 
     .cd-lbl {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -613,105 +850,86 @@
       margin-top: 4px;
     }
 
-    /* Sección de Tickets individuales */
-    .tickets-section {
-      width: 100%;
+    /* SLIDE 5: ENTRADAS LADO A LADO + CARTA DE SANTA */
+    .slide-tickets-inner {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
-    .section-heading {
+    .block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2.5px solid var(--rawa-ink);
+      padding-bottom: 8px;
+    }
+
+    .block-title {
       font-family: 'Archivo Black', sans-serif;
-      font-size: 16px;
-      letter-spacing: 0.08em;
+      font-size: clamp(18px, 2.1vw, 24px);
       text-transform: uppercase;
-      text-align: center;
       color: var(--rawa-ink);
     }
 
-    .ticket {
-      position: relative;
-      background: #17120F;
-      border: 2.5px solid var(--rawa-ink);
-      border-radius: 20px;
-      box-shadow: 6px 6px 0 var(--rawa-ink);
-      overflow: hidden;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    .block-hint {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: rgba(23, 18, 15, 0.8);
     }
 
-    .ticket:hover {
-      transform: translateY(-3px);
-      box-shadow: 8px 8px 0 var(--rawa-ink);
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
+
+    .ticket {
+      background: #17120F;
+      border: 2.5px solid var(--rawa-ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--rawa-ink);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .ticket:hover { transform: translateY(-3px); }
 
     .ticket-visual-wrap {
       position: relative;
       display: block;
-      width: 100%;
-      background: #14110F;
       cursor: zoom-in;
       overflow: hidden;
+      background: #14110F;
     }
 
-    .ticket-visual-wrap::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 20%,
-        rgba(255, 240, 180, 0.22) 48%,
-        rgba(255, 255, 255, 0.35) 50%,
-        rgba(255, 240, 180, 0.16) 54%,
-        transparent 78%
-      );
-      transform: translateX(-130%);
-      transition: transform 0.75s ease;
-      pointer-events: none;
-    }
-
-    .ticket:hover .ticket-visual-wrap::after {
-      transform: translateX(130%);
-    }
-
-    .ticket-img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    .ticket-img { width: 100%; height: auto; display: block; }
 
     .ticket-zoom-pill {
       position: absolute;
-      right: 12px;
-      bottom: 12px;
-      background: rgba(23, 18, 15, 0.84);
+      right: 10px;
+      bottom: 10px;
+      background: rgba(23, 18, 15, 0.86);
       color: #F6CF65;
       border: 1.5px solid rgba(246, 207, 101, 0.55);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11px;
+      padding: 4px 10px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      backdrop-filter: blur(6px);
-      pointer-events: none;
     }
 
     .ticket-footer-bar {
       background: var(--rawa-cream);
-      padding: 14px 16px;
+      padding: 12px 15px;
       border-top: 2.5px solid var(--rawa-ink);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ticket-footer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .ticket-footer-name {
@@ -721,640 +939,542 @@
     }
 
     .ticket-footer-sub {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--rawa-red);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
-    /* Lightbox pantalla completa para ver la entrada en grande */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(12, 9, 8, 0.92);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox-inner {
-      position: relative;
-      max-width: 960px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .lightbox-img {
-      width: 100%;
-      max-height: 78dvh;
-      object-fit: contain;
-      border-radius: 14px;
-      border: 2px solid rgba(246, 207, 101, 0.5);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    .lightbox-close {
-      background: var(--rawa-red);
-      color: #FFFDF7;
-      border: 2px solid #FFFDF7;
-      border-radius: 999px;
-      padding: 9px 20px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .ticket-top {
-      background: var(--rawa-ink);
-      color: var(--rawa-cream);
-      padding: 13px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ticket-band {
-      font-family: 'Archivo Black', sans-serif;
-      font-size: 15px;
-      letter-spacing: 0.08em;
-      color: #F6CF65;
-    }
-
-    .ticket-badge {
-      background: var(--rawa-red);
-      color: #FFFDF7;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .ticket-body {
-      padding: 18px 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .ticket-holder-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .holder-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #7A6855;
-      margin-bottom: 2px;
-    }
-
-    .holder-name {
-      font-family: 'Archivo Black', sans-serif;
-      font-size: clamp(21px, 5.5vw, 26px);
-      color: var(--rawa-ink);
-      line-height: 1.1;
-    }
-
-    .holder-role {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--rawa-red);
-      margin-top: 3px;
-    }
-
-    .ticket-num {
-      font-family: 'Space Grotesk', monospace;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(228, 174, 51, 0.25);
-      border: 1.5px solid var(--rawa-ink);
-      border-radius: 8px;
-      padding: 5px 10px;
-      white-space: nowrap;
-    }
-
-    /* Separador perforado tipo boleto real */
-    .ticket-perf {
-      position: relative;
-      height: 1px;
-      border-top: 2px dashed rgba(23, 18, 15, 0.28);
-      margin: 2px -20px;
-    }
-
-    .ticket-perf::before,
-    .ticket-perf::after {
-      content: "";
-      position: absolute;
-      top: -11px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--rawa-mustard);
-      border: 2.5px solid var(--rawa-ink);
-    }
-
-    .ticket-perf::before { left: -12px; }
-    .ticket-perf::after { right: -12px; }
-
-    .ticket-details-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 14px;
-      font-size: 13px;
-    }
-
-    .td-k {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #7A6855;
-    }
-
-    .td-v {
-      font-weight: 700;
-      color: var(--rawa-ink);
-      margin-top: 1px;
-    }
-
-    .ticket-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 4px;
-    }
-
     .btn-pdf {
-      flex: 1;
-      min-width: 190px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-radius: 12px;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
       border: 2px solid var(--rawa-ink);
       background: var(--rawa-red);
       color: #FFFDF7;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 3px 3px 0 var(--rawa-ink);
       text-decoration: none;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .btn-pdf:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--rawa-ink);
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+      align-items: stretch;
     }
 
-    .btn-pdf:active {
-      transform: translate(1px, 1px);
-      box-shadow: 2px 2px 0 var(--rawa-ink);
-    }
-
-    .pdf-note {
-      width: 100%;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #4D3F35;
-      background: rgba(228, 174, 51, 0.16);
-      border: 1.5px solid rgba(23, 18, 15, 0.15);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    /* Carta de Santa */
     .santa-letter {
-      width: 100%;
       background: var(--rawa-cream);
       border: 2.5px solid var(--rawa-ink);
       border-radius: 18px;
-      padding: 22px 22px 20px;
+      padding: 16px 20px;
       box-shadow: 5px 5px 0 var(--rawa-ink);
-      text-align: center;
     }
 
     .letter-title {
       font-family: 'Playfair Display', Georgia, serif;
       font-style: italic;
-      font-size: 22px;
+      font-size: 20px;
       color: var(--rawa-red-dark);
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .letter-text {
-      font-size: 14.5px;
-      line-height: 1.65;
+      font-size: 13.5px;
+      line-height: 1.55;
       color: #362B24;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .letter-sign {
       font-family: 'Playfair Display', Georgia, serif;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 14.5px;
       color: var(--rawa-ink);
     }
 
-    /* Botonera final */
-    .bottom-actions {
+    .actions-panel {
+      background: var(--rawa-ink);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 5px 5px 0 rgba(223, 32, 20, 0.9);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: center;
-      gap: 10px;
-      width: 100%;
+      gap: 8px;
     }
 
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 18px;
-      border-radius: 12px;
-      border: 2px solid var(--rawa-ink);
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--rawa-ink);
       background: var(--rawa-cream);
       color: var(--rawa-ink);
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--rawa-ink);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .btn-secondary:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--rawa-ink);
+    .btn-secondary.gold { background: #F6CF65; }
+    .btn-secondary.ghost { background: transparent; color: var(--rawa-cream); border-color: rgba(250, 245, 230, 0.35); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(12, 9, 8, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1040px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .lightbox-img {
+      width: 100%;
+      max-height: 80dvh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid rgba(246, 207, 101, 0.55);
+    }
+    .lightbox-close {
+      background: var(--rawa-red);
+      color: #FFFDF7;
+      border: 2px solid #FFFDF7;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
-    .btn-secondary.dark {
-      background: var(--rawa-ink);
-      color: #F6CF65;
+    /* =====================================================
+       RESPONSIVE (MÓVIL VERTICAL Y HORIZONTAL COMPACTO)
+    ====================================================== */
+    @media (max-width: 860px) {
+      .envelope-card { grid-template-columns: 1fr; max-width: 460px; }
+      .envelope-left {
+        border-right: none;
+        border-bottom: 2px dashed rgba(125, 93, 40, 0.32);
+        padding: 30px 22px 22px;
+        align-items: center;
+        text-align: center;
+      }
+      .seal-and-heading { flex-direction: column; gap: 10px; }
+      .envelope-right { padding: 22px 22px 30px; }
+
+      .slide { padding: 68px 16px 32px; align-items: flex-start; }
+      .slide.slide-cinema-intro,
+      .slide.slide-countdown { align-items: center; }
+
+      .hero-grid,
+      .tickets-grid,
+      .bottom-strip { grid-template-columns: 1fr; gap: 16px; }
+
+      .hero-left { align-items: center; text-align: center; }
+      .stage-hud { padding: 10px 14px; }
+      .music-title { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+      .block-header { flex-direction: column; align-items: flex-start; gap: 2px; }
     }
 
-    .tiny-footer {
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(23, 18, 15, 0.72);
-      text-align: center;
-      margin-top: 6px;
-    }
-
-    @media (max-width: 420px) {
-      .envelope-card { padding: 32px 18px 26px; }
-      .event-card, .santa-letter { padding: 18px 16px; }
-      .ticket-body { padding: 16px 15px 14px; }
-      .ticket-perf { margin: 2px -15px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .envelope-left, .envelope-right { padding: 18px 20px; }
+      .wax-seal { width: 52px; height: 52px; }
+      .postmark { margin-bottom: 8px; }
+      .slide { padding: 56px 24px 20px; align-items: flex-start; }
+      .slide.slide-cinema-intro,
+      .slide.slide-countdown { align-items: center; }
     }
   </style>
 </head>
 <body>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="cinema-flash" id="cinema-flash" aria-hidden="true"></div>
+
+  <!-- Audio oficial de Rawayana (Se Presta) -->
+  <audio id="rawayana-audio" src="./assets/se-presta.mp3" preload="auto" loop playsinline></audio>
+
+  <!-- HUD superior de navegación horizontal + reproductor -->
+  <header class="stage-hud" id="stage-hud">
+    <div class="hud-left">
+      <div class="hud-dots" id="hud-dots" aria-label="Progreso">
+        <span class="hud-dot active"></span>
+        <span class="hud-dot"></span>
+        <span class="hud-dot"></span>
+        <span class="hud-dot"></span>
+        <span class="hud-dot"></span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="music-pill" id="music-pill">
+        <div class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="music-title">Rawayana — Se Presta</span>
+        <button type="button" class="music-btn" id="music-toggle">Pausar</button>
+      </div>
+    </div>
+  </header>
 
   <!-- =====================================================
-       PANTALLA 1: CARTA SELLADA DE SANTA CLAUS (BLOQUEADA)
+       PANTALLA 0: SOBRE HORIZONTAL SELLADO DE SANTA CLAUS
   ====================================================== -->
   <main id="lock-screen">
     <section class="envelope-card" id="envelope-card" aria-label="Sobre secreto de Santa Claus">
-      <div class="postmark">
-        <span>★</span>
-        <span>Polo Norte · Entrega Especial</span>
-        <span>★</span>
-      </div>
-
-      <div class="wax-seal-wrap">
-        <div class="wax-seal" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 2l2.6 5.8 6.4.6-4.8 4.2 1.4 6.2L12 15.6 6.4 18.8l1.4-6.2L3 8.4l6.4-.6L12 2z"/>
-          </svg>
+      <div class="envelope-left">
+        <div class="postmark">
+          <span>★</span>
+          <span>Polo Norte · Entrega Especial</span>
+          <span>★</span>
         </div>
-      </div>
 
-      <p class="xmas-eyebrow">Regalo de Navidad</p>
-      <h1 class="xmas-title">Tienes un sobre de Santa Claus</h1>
-      <div class="xmas-recipients">Para: Deisy Nieto &amp; Jesús Hurtado</div>
-
-      <p class="xmas-copy">
-        Santa dejó algo muy especial reservado para ustedes dos.<br />
-        Escribe la <strong>clave secreta</strong> para romper el sello y descubrir tu regalo.
-      </p>
-
-      <form class="pass-form" id="pass-form" autocomplete="off">
-        <div class="input-wrap">
-          <input
-            type="password"
-            id="pass-input"
-            class="pass-input"
-            placeholder="Escribe la clave secreta..."
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            required
-          />
-          <button type="button" class="toggle-eye" id="toggle-eye" aria-label="Mostrar u ocultar clave">
-            <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+        <div class="seal-and-heading">
+          <div class="wax-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2l2.6 5.8 6.4.6-4.8 4.2 1.4 6.2L12 15.6 6.4 18.8l1.4-6.2L3 8.4l6.4-.6L12 2z"/>
             </svg>
-          </button>
+          </div>
+          <div>
+            <p class="xmas-eyebrow">Regalo de Navidad</p>
+            <h1 class="xmas-title">Tienes un sobre de Santa Claus</h1>
+          </div>
         </div>
 
-        <button type="submit" class="unlock-btn" id="unlock-btn">
-          Abrir mi regalo de Santa
-        </button>
-        <div class="error-msg" id="error-msg" role="alert"></div>
-      </form>
+        <div class="xmas-recipients">Para: Deisy Nieto &amp; Jesús Hurtado</div>
 
-      <div class="xmas-footer">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>Sobre privado protegido con clave</span>
+        <p class="xmas-copy">
+          Sube el volumen del teléfono, escribe la <strong>clave secreta</strong> y prepárate para deslizar tu regalo de Navidad.
+        </p>
+      </div>
+
+      <div class="envelope-right">
+        <p class="right-label">Clave secreta del Polo Norte</p>
+
+        <form class="pass-form" id="pass-form" autocomplete="off">
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="pass-input"
+              class="pass-input"
+              placeholder="Escribe la clave secreta..."
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              required
+            />
+            <button type="button" class="toggle-eye" id="toggle-eye" aria-label="Mostrar u ocultar clave">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="unlock-btn" id="unlock-btn">
+            Abrir mi regalo de Santa
+          </button>
+          <div class="error-msg" id="error-msg" role="alert"></div>
+        </form>
+
+        <div class="xmas-footer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>Sube el volumen para la sorpresa</span>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- =====================================================
-       PANTALLA 2: REVELACIÓN RAWAYANA — ¿DÓNDE ES EL AFTER?
+       LANDING HORIZONTAL DESLIZABLE (5 PANTALLAS)
   ====================================================== -->
-  <section id="reveal-screen" aria-live="polite">
-    <div class="paper-grain" aria-hidden="true"></div>
-    <div class="tape tape-1" aria-hidden="true"></div>
-    <div class="tape tape-2" aria-hidden="true"></div>
-    <div class="tape tape-3" aria-hidden="true"></div>
-    <div class="tape tape-4" aria-hidden="true"></div>
+  <div id="horizontal-stage">
+    <div class="slides-track" id="slides-track">
 
-    <div class="poster-container">
-      <!-- Encabezado oficial del regalo -->
-      <header class="poster-header">
-        <div class="santa-ribbon">★ Regalo Confirmado de Santa Claus ★</div>
+      <!-- SLIDE 1: PRESENTACIÓN DE CINE -> DESLIZA (PI) -->
+      <section class="slide slide-cinema-intro" data-slide="0">
+        <div class="film-frame-overlay" aria-hidden="true"></div>
+        <div class="film-sprockets-left" aria-hidden="true"></div>
+        <div class="film-sprockets-right" aria-hidden="true"></div>
 
-        <!-- Logo RAWAYANA con textura de líneas horizontales inspirada en el póster del tour -->
-        <svg class="rawayana-logo" viewBox="0 0 540 86" role="img" aria-label="RAWAYANA">
-          <defs>
-            <pattern id="rawa-stripes" width="10" height="7" patternUnits="userSpaceOnUse">
-              <rect width="10" height="4.2" fill="#17120F" />
-            </pattern>
-          </defs>
-          <text
-            x="270"
-            y="68"
-            text-anchor="middle"
-            font-family="'Archivo Black', Impact, sans-serif"
-            font-size="74"
-            letter-spacing="4"
-            fill="url(#rawa-stripes)"
-            stroke="#17120F"
-            stroke-width="1.4"
-          >RAWAYANA</text>
-        </svg>
+        <div class="cinema-card">
+          <span class="cinema-stamp">Polo Norte Pictures · Función Privada</span>
+          <h2 class="cinema-big-title">
+            HOLA, <span class="accent">DEISY</span> &amp; <span class="accent">JESÚS</span>
+          </h2>
+          <p class="cinema-lead">
+            Santa Claus dejó una sorpresa reservada solo para ustedes dos esta Navidad...
+          </p>
 
-        <div class="partner-badges">
-          <span class="partner-pill">Ticketmundo · Yummy</span>
-          <span class="partner-pill">58 Nation</span>
-        </div>
-
-        <p class="kicker">¡Sorpresa de Navidad, Deisy y Jesús!</p>
-        <h2 class="hero-headline">¡YA TIENEN SUS ENTRADAS!</h2>
-        <p class="hero-sub">
-          Santa ya reservó sus puestos para cantar y bailar en vivo en el Estadio Monumental.
-        </p>
-      </header>
-
-      <!-- Tarjeta de detalles del concierto -->
-      <article class="event-card">
-        <div class="event-label">Sus entradas son para</div>
-        <div class="event-tour">¿Dónde es el after? · 3era Función</div>
-
-        <div class="event-meta">
-          <div class="meta-row">
-            <span class="meta-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
+          <button type="button" class="swipe-cta" data-next-slide>
+            <span>Desliza</span>
+            <span class="swipe-arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </span>
-            <span>Domingo 04 de abril de 2027 · 8:00 PM</span>
-          </div>
+          </button>
+          <div class="swipe-subhint">← Desliza hacia la izquierda o toca el botón</div>
+        </div>
+      </section>
 
-          <div class="meta-row">
-            <span class="meta-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
+      <!-- SLIDE 2: ¿ESTÁN PREPARADOS? -> DESLIZA OTRA VEZ (PI + ARRANCA SE PRESTA) -->
+      <section class="slide slide-cinema-intro" data-slide="1">
+        <div class="film-frame-overlay" aria-hidden="true"></div>
+        <div class="film-sprockets-left" aria-hidden="true"></div>
+        <div class="film-sprockets-right" aria-hidden="true"></div>
+
+        <div class="cinema-card">
+          <span class="cinema-stamp">Sube el volumen · 35MM</span>
+          <h2 class="cinema-big-title">
+            ¿ESTÁN <span class="accent">PREPARADOS</span>?
+          </h2>
+          <p class="cinema-lead">
+            Lo que viene a continuación es en grande. Respira hondo, dale volumen al máximo...
+          </p>
+
+          <button type="button" class="swipe-cta" data-next-slide>
+            <span>Desliza otra vez</span>
+            <span class="swipe-arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </span>
-            <span>Estadio Monumental Simón Bolívar · Caracas</span>
-          </div>
+          </button>
+          <div class="swipe-subhint">← Desliza para encender el proyector</div>
         </div>
+      </section>
 
-        <div class="event-stats">
-          <div class="stat-box">
-            <div class="stat-label">Estado</div>
-            <div class="stat-val" style="color: var(--rawa-red);">CONFIRMADO</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Entradas</div>
-            <div class="stat-val">2 PASES VIP FAMILIA</div>
-          </div>
-        </div>
-      </article>
+      <!-- SLIDE 3: COUNTDOWN 35MM (10..1 + PI PI PI + INICIO DE SE PRESTA) -->
+      <section class="slide slide-countdown" data-slide="2">
+        <canvas id="film-canvas"></canvas>
+        <div class="countdown-caption">★ Empieza la función · Escucha... ★</div>
+      </section>
 
-      <!-- Cuenta regresiva -->
-      <div class="countdown-wrap" aria-label="Cuenta regresiva para el concierto">
-        <div class="countdown-title">Cuenta regresiva para el concierto</div>
-        <div class="countdown-grid">
-          <div class="cd-unit">
-            <div class="cd-num" id="cd-days">---</div>
-            <div class="cd-lbl">Días</div>
-          </div>
-          <div class="cd-unit">
-            <div class="cd-num" id="cd-hours">--</div>
-            <div class="cd-lbl">Horas</div>
-          </div>
-          <div class="cd-unit">
-            <div class="cd-num" id="cd-mins">--</div>
-            <div class="cd-lbl">Min</div>
-          </div>
-          <div class="cd-unit">
-            <div class="cd-num" id="cd-secs">--</div>
-            <div class="cd-lbl">Seg</div>
-          </div>
-        </div>
-      </div>
+      <!-- SLIDE 4: REVELACIÓN RAWAYANA HORIZONTAL -> DESLIZA A LAS ENTRADAS -->
+      <section class="slide slide-rawayana" data-slide="3">
+        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="tape tape-tr" aria-hidden="true"></div>
+        <div class="tape tape-bl" aria-hidden="true"></div>
 
-      <!-- Entradas personalizadas (diseño coleccionable HD) -->
-      <div class="tickets-section" id="tickets-section">
-        <h3 class="section-heading">Sus Entradas Oficiales</h3>
+        <div class="slide-inner-wide">
+          <div class="hero-grid">
+            <div class="hero-left">
+              <div class="santa-ribbon">★ Regalo Confirmado de Santa Claus ★</div>
 
-        <!-- Entrada 1: Deisy Nieto -->
-        <article class="ticket" data-ticket-index="0">
-          <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-deisy.jpg" data-zoom-alt="Entrada Oficial Rawayana - Deisy Nieto">
-            <img
-              src="./assets/entrada-deisy.jpg"
-              alt="Entrada Oficial de Rawayana para Deisy Nieto"
-              class="ticket-img"
-              loading="eager"
-            />
-            <span class="ticket-zoom-pill">Tocar para ampliar</span>
-          </div>
+              <svg class="rawayana-logo" viewBox="0 0 540 86" role="img" aria-label="RAWAYANA">
+                <defs>
+                  <pattern id="rawa-stripes" width="10" height="7" patternUnits="userSpaceOnUse">
+                    <rect width="10" height="4.2" fill="#17120F" />
+                  </pattern>
+                </defs>
+                <text
+                  x="0"
+                  y="68"
+                  text-anchor="start"
+                  font-family="'Archivo Black', Impact, sans-serif"
+                  font-size="74"
+                  letter-spacing="4"
+                  fill="url(#rawa-stripes)"
+                  stroke="#17120F"
+                  stroke-width="1.4"
+                >RAWAYANA</text>
+              </svg>
 
-          <div class="ticket-footer-bar">
-            <div class="ticket-footer-head">
-              <div>
-                <div class="ticket-footer-name">Deisy Nieto</div>
-                <div class="ticket-footer-sub">Pase 01 · Invitada Especial</div>
+              <h2 class="hero-headline">¡YA TIENEN SUS ENTRADAS!</h2>
+
+              <p class="hero-sub">
+                ¡Feliz Navidad, <strong>Deisy</strong> y <strong>Jesús</strong>! Nos vamos al Estadio Monumental para vivir en vivo <em>¿Dónde es el after? · 3era Función</em>.
+              </p>
+
+              <button type="button" class="swipe-cta light-surface" data-next-slide style="margin-top: 8px;">
+                <span>Desliza para ver sus entradas</span>
+                <span class="swipe-arrow" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <div class="hero-right">
+              <article class="event-card">
+                <div class="event-label">Sus entradas son para</div>
+                <div class="event-tour">¿Dónde es el after? · 3era Función</div>
+
+                <div class="event-meta">
+                  <div class="meta-row">
+                    <span class="meta-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                    </span>
+                    <span>Domingo 04 de abril de 2027 · 8:00 PM</span>
+                  </div>
+
+                  <div class="meta-row">
+                    <span class="meta-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                    </span>
+                    <span>Estadio Monumental Simón Bolívar · Caracas</span>
+                  </div>
+                </div>
+
+                <div class="event-stats">
+                  <div class="stat-box">
+                    <div class="stat-label">Estado</div>
+                    <div class="stat-val" style="color: var(--rawa-red);">CONFIRMADO</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-label">Invitados</div>
+                    <div class="stat-val">DEISY &amp; JESÚS</div>
+                  </div>
+                </div>
+              </article>
+
+              <div class="countdown-grid" aria-label="Cuenta regresiva para el concierto">
+                <div class="cd-unit">
+                  <div class="cd-num" id="cd-days">---</div>
+                  <div class="cd-lbl">Días</div>
+                </div>
+                <div class="cd-unit">
+                  <div class="cd-num" id="cd-hours">--</div>
+                  <div class="cd-lbl">Horas</div>
+                </div>
+                <div class="cd-unit">
+                  <div class="cd-num" id="cd-mins">--</div>
+                  <div class="cd-lbl">Min</div>
+                </div>
+                <div class="cd-unit">
+                  <div class="cd-num" id="cd-secs">--</div>
+                  <div class="cd-lbl">Seg</div>
+                </div>
               </div>
-              <span class="ticket-badge">Confirmada</span>
-            </div>
-
-            <div class="ticket-actions" id="actions-ticket-0">
-              <a href="./assets/entrada-deisy.jpg" download="Entrada-Rawayana-Deisy-Nieto.jpg" class="btn-pdf">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Guardar entrada de Deisy
-              </a>
             </div>
           </div>
-        </article>
-
-        <!-- Entrada 2: Jesús Hurtado -->
-        <article class="ticket" data-ticket-index="1">
-          <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-jesus.jpg" data-zoom-alt="Entrada Oficial Rawayana - Jesús Hurtado">
-            <img
-              src="./assets/entrada-jesus.jpg"
-              alt="Entrada Oficial de Rawayana para Jesús Hurtado"
-              class="ticket-img"
-              loading="eager"
-            />
-            <span class="ticket-zoom-pill">Tocar para ampliar</span>
-          </div>
-
-          <div class="ticket-footer-bar">
-            <div class="ticket-footer-head">
-              <div>
-                <div class="ticket-footer-name">Jesús Hurtado</div>
-                <div class="ticket-footer-sub">Pase 02 · Invitado Especial</div>
-              </div>
-              <span class="ticket-badge">Confirmada</span>
-            </div>
-
-            <div class="ticket-actions" id="actions-ticket-1">
-              <a href="./assets/entrada-jesus.jpg" download="Entrada-Rawayana-Jesus-Hurtado.jpg" class="btn-pdf">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Guardar entrada de Jesús
-              </a>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- Lightbox para ver el boleto en pantalla completa -->
-      <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de entrada">
-        <div class="lightbox-inner">
-          <img src="" alt="" class="lightbox-img" id="lightbox-img" />
-          <button type="button" class="lightbox-close" id="lightbox-close">Cerrar vista</button>
         </div>
-      </div>
+      </section>
 
-      <!-- Carta de Santa Claus -->
-      <article class="santa-letter">
-        <h3 class="letter-title">Una nota desde el Polo Norte</h3>
-        <p class="letter-text">
-          Deisy y Jesús: este año se merecían un recuerdo para toda la vida.
-          Preparen la garganta y las mejores vibras, porque el domingo 4 de abril nos vemos en el
-          Estadio Monumental para disfrutar juntos a <strong>Rawayana</strong>.
-        </p>
-        <div class="letter-sign">— Con todo el cariño, Santa Claus (y un cómplice muy especial)</div>
-      </article>
+      <!-- SLIDE 5: LAS 2 ENTRADAS HD LADO A LADO + CARTA DE SANTA -->
+      <section class="slide slide-rawayana" data-slide="4">
+        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="tape tape-tr" aria-hidden="true"></div>
+        <div class="tape tape-bl" aria-hidden="true"></div>
 
-      <!-- Acciones útiles -->
-      <div class="bottom-actions">
-        <button type="button" class="btn-secondary dark" id="btn-calendar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          Guardar en mi calendario
-        </button>
+        <div class="slide-inner-wide slide-tickets-inner">
+          <div class="block-header">
+            <h3 class="block-title">Sus Entradas Oficiales</h3>
+            <span class="block-hint">Toca cualquier boleto para verlo en grande</span>
+          </div>
 
-        <button type="button" class="btn-secondary" id="btn-confetti">
-          Lanzar más confeti
-        </button>
+          <div class="tickets-grid">
+            <article class="ticket">
+              <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-deisy.jpg" data-zoom-alt="Entrada Oficial Rawayana - Deisy Nieto">
+                <img src="./assets/entrada-deisy.jpg" alt="Entrada Oficial de Rawayana para Deisy Nieto" class="ticket-img" />
+                <span class="ticket-zoom-pill">Ampliar</span>
+              </div>
+              <div class="ticket-footer-bar">
+                <div>
+                  <div class="ticket-footer-name">Deisy Nieto</div>
+                  <div class="ticket-footer-sub">Pase 01 · Invitada Especial</div>
+                </div>
+                <div id="actions-ticket-0">
+                  <a href="./assets/entrada-deisy.jpg" download="Entrada-Rawayana-Deisy-Nieto.jpg" class="btn-pdf">Guardar entrada</a>
+                </div>
+              </div>
+            </article>
 
-        <button type="button" class="btn-secondary" id="btn-lock">
-          Volver a cerrar el sobre
-        </button>
-      </div>
+            <article class="ticket">
+              <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-jesus.jpg" data-zoom-alt="Entrada Oficial Rawayana - Jesús Hurtado">
+                <img src="./assets/entrada-jesus.jpg" alt="Entrada Oficial de Rawayana para Jesús Hurtado" class="ticket-img" />
+                <span class="ticket-zoom-pill">Ampliar</span>
+              </div>
+              <div class="ticket-footer-bar">
+                <div>
+                  <div class="ticket-footer-name">Jesús Hurtado</div>
+                  <div class="ticket-footer-sub">Pase 02 · Invitado Especial</div>
+                </div>
+                <div id="actions-ticket-1">
+                  <a href="./assets/entrada-jesus.jpg" download="Entrada-Rawayana-Jesus-Hurtado.jpg" class="btn-pdf">Guardar entrada</a>
+                </div>
+              </div>
+            </article>
+          </div>
 
-      <p class="tiny-footer">
-        No hace falta imprimir tus entradas · Cada código QR es único y personal
-      </p>
+          <div class="bottom-strip">
+            <article class="santa-letter">
+              <h3 class="letter-title">Una nota desde el Polo Norte</h3>
+              <p class="letter-text">
+                Deisy y Jesús: este año se merecían un recuerdo para toda la vida. Preparen la voz y las ganas de bailar, porque el domingo 4 de abril nos vemos en el Estadio Monumental con <strong>Rawayana</strong>.
+              </p>
+              <div class="letter-sign">— Con todo el cariño, Santa Claus (y un cómplice muy especial)</div>
+            </article>
+
+            <aside class="actions-panel">
+              <button type="button" class="btn-secondary gold" id="btn-calendar">Guardar en mi calendario</button>
+              <button type="button" class="btn-secondary" id="btn-replay">Repetir experiencia</button>
+              <button type="button" class="btn-secondary ghost" id="btn-lock">Volver a cerrar el sobre</button>
+            </aside>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <!--
-    Si Ricardo cifra los PDFs con `empaquetar_pdfs.py`, se genera `tickets-cifrados.js`
-    (con los PDFs cifrados en AES-256-GCM; nadie puede ver los QR sin escribir la contraseña).
-  -->
+  <!-- Lightbox pantalla completa -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de entrada">
+    <div class="lightbox-inner">
+      <img src="" alt="" class="lightbox-img" id="lightbox-img" />
+      <button type="button" class="lightbox-close" id="lightbox-close">Cerrar vista</button>
+    </div>
+  </div>
+
   <script src="./tickets-cifrados.js" onerror="window.__NO_ENCRYPTED_BUNDLE = true;"></script>
 
   <script>
     (() => {
-      // ================================================================
-      // CONFIGURACIÓN DE CLAVE (SHA-256 en minúsculas del texto normalizado)
-      // Clave inicial por defecto: SANTA2026
-      // (Se normaliza quitando espacios y pasando a MAYÚSCULAS)
-      // ================================================================
+      // SHA-256 de "SANTA2026"
       const DEFAULT_PASSWORD_SHA256 = "1ddc64db576bdc6d50914dcbb551952c2c0ce93341e9cd925a72c57f6f6dd4bc";
       const CONCERT_ISO = "2027-04-04T20:00:00-04:00";
 
       const lockScreen = document.getElementById("lock-screen");
-      const revealScreen = document.getElementById("reveal-screen");
       const envelopeCard = document.getElementById("envelope-card");
       const passForm = document.getElementById("pass-form");
       const passInput = document.getElementById("pass-input");
@@ -1362,8 +1482,393 @@
       const errorMsg = document.getElementById("error-msg");
       const unlockBtn = document.getElementById("unlock-btn");
 
+      const stage = document.getElementById("horizontal-stage");
+      const slidesTrack = document.getElementById("slides-track");
+      const stageHud = document.getElementById("stage-hud");
+      const hudDots = Array.from(document.querySelectorAll(".hud-dot"));
+      const cinemaFlash = document.getElementById("cinema-flash");
+
+      const rawayanaAudio = document.getElementById("rawayana-audio");
+      const musicPill = document.getElementById("music-pill");
+      const musicToggle = document.getElementById("music-toggle");
+
+      let currentSlide = 0;
+      const totalSlides = 5;
+      let isUnlocked = false;
+      let countdownRunning = false;
+      let filmAnimId = null;
+
       // ================================================================
-      // CANVAS DE NIEVE (EN BLOQUEO) Y CONFETI (AL DESBLOQUEAR)
+      // WEB AUDIO: PITIDO CLÁSICO DE CINE "PI!" (1000 Hz) + PROYECTOR
+      // ================================================================
+      let sharedAudioCtx = null;
+
+      function ensureAudioCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === "suspended") {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      }
+
+      function playPiBeep(volume = 0.22, freq = 1000, duration = 0.09) {
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+        gain.gain.setValueAtTime(volume, now + duration - 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      let projectorNode = null;
+      function startProjectorHum() {
+        const ac = ensureAudioCtx();
+        if (!ac || projectorNode) return;
+        const bufferSize = ac.sampleRate * 2;
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const framePulse = (i % Math.floor(ac.sampleRate / 24)) < 32 ? 0.22 : 0.04;
+          data[i] = (Math.random() * 2 - 1) * framePulse;
+        }
+        const noise = ac.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        const filter = ac.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 340;
+        filter.Q.value = 1.4;
+        const gain = ac.createGain();
+        gain.gain.value = 0.045;
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        noise.start();
+        projectorNode = { noise, gain };
+      }
+
+      function stopProjectorHum() {
+        if (!projectorNode) return;
+        try { projectorNode.noise.stop(); } catch (_) {}
+        projectorNode = null;
+      }
+
+      // ================================================================
+      // AUDIO DE RAWAYANA ("SE PRESTA") — INFALIBLE EN iPHONE / ANDROID
+      // ================================================================
+      function syncMusicUI() {
+        const playing = rawayanaAudio && !rawayanaAudio.paused && !rawayanaAudio.ended;
+        musicPill.classList.toggle("playing", playing);
+        musicToggle.textContent = playing ? "Pausar" : "Escuchar";
+      }
+
+      function primeRawayanaAudio() {
+        if (!rawayanaAudio) return;
+        rawayanaAudio.muted = true;
+        rawayanaAudio.volume = 0.95;
+        const p = rawayanaAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            rawayanaAudio.pause();
+            rawayanaAudio.currentTime = 0;
+            rawayanaAudio.muted = false;
+          }).catch(() => { rawayanaAudio.muted = false; });
+        } else {
+          rawayanaAudio.pause();
+          rawayanaAudio.currentTime = 0;
+          rawayanaAudio.muted = false;
+        }
+      }
+
+      function startRawayanaSong() {
+        if (!rawayanaAudio) return;
+        musicPill.classList.add("visible");
+        rawayanaAudio.muted = false;
+        rawayanaAudio.volume = 0.95;
+        if (rawayanaAudio.paused) {
+          rawayanaAudio.currentTime = 0;
+          const p = rawayanaAudio.play();
+          if (p && typeof p.then === "function") {
+            p.then(syncMusicUI).catch(syncMusicUI);
+          } else {
+            syncMusicUI();
+          }
+        } else {
+          syncMusicUI();
+        }
+      }
+
+      function stopRawayanaSong() {
+        if (!rawayanaAudio) return;
+        rawayanaAudio.pause();
+        rawayanaAudio.currentTime = 0;
+        musicPill.classList.remove("visible");
+        syncMusicUI();
+      }
+
+      if (rawayanaAudio) {
+        rawayanaAudio.addEventListener("play", syncMusicUI);
+        rawayanaAudio.addEventListener("pause", syncMusicUI);
+        rawayanaAudio.addEventListener("ended", syncMusicUI);
+      }
+
+      musicToggle.addEventListener("click", () => {
+        if (!rawayanaAudio) return;
+        if (rawayanaAudio.paused) {
+          rawayanaAudio.muted = false;
+          rawayanaAudio.volume = 0.95;
+          rawayanaAudio.play().then(syncMusicUI).catch(syncMusicUI);
+        } else {
+          rawayanaAudio.pause();
+          syncMusicUI();
+        }
+      });
+
+      // ================================================================
+      // COUNTDOWN 35MM (10 -> 9 -> 8 -> ... -> 1) EN SLIDE 3
+      // ================================================================
+      const filmCanvas = document.getElementById("film-canvas");
+      const fctx = filmCanvas.getContext("2d");
+
+      function stopCinemaCountdown() {
+        countdownRunning = false;
+        if (filmAnimId) {
+          cancelAnimationFrame(filmAnimId);
+          filmAnimId = null;
+        }
+        stopProjectorHum();
+      }
+
+      function runCinemaCountdown() {
+        stopCinemaCountdown();
+        countdownRunning = true;
+
+        // Arranca el inicio de "Se Presta" justo al pasar a esta pantalla!
+        startRawayanaSong();
+        startProjectorHum();
+
+        const stepMs = 780; // 10 -> 1 (~7.8s sincronizado con el intro de la canción)
+        const totalSteps = 10;
+        const startTime = performance.now();
+        let lastBeepStep = -1;
+
+        function drawFilmFrame(now) {
+          if (!countdownRunning) return;
+
+          const w = (filmCanvas.width = window.innerWidth);
+          const h = (filmCanvas.height = window.innerHeight);
+          const cx = w / 2;
+          const cy = h / 2;
+          const radius = Math.min(w, h) * 0.32;
+
+          const elapsed = now - startTime;
+          const stepIndex = Math.floor(elapsed / stepMs);
+          const progress = (elapsed % stepMs) / stepMs;
+
+          if (stepIndex >= totalSteps) {
+            stopCinemaCountdown();
+            playPiBeep(0.22, 1320, 0.18);
+            cinemaFlash.classList.add("boom");
+            setTimeout(() => {
+              goToSlide(3, { playBeep: false });
+              launchConfetti(180);
+              setTimeout(() => launchConfetti(90), 420);
+              setTimeout(() => cinemaFlash.classList.remove("boom"), 130);
+            }, 90);
+            return;
+          }
+
+          const currentNum = totalSteps - stepIndex;
+          if (stepIndex !== lastBeepStep) {
+            lastBeepStep = stepIndex;
+            // Pitido PI de cine encima del inicio de la canción (balanceado para no taparla)
+            playPiBeep(0.11, 1000, 0.075);
+          }
+
+          const flicker = (Math.random() - 0.5) * 14;
+          const baseL = 136 + flicker;
+          const bgGrad = fctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, Math.max(w, h) * 0.72);
+          bgGrad.addColorStop(0, `rgb(${baseL + 18}, ${baseL + 10}, ${baseL - 8})`);
+          bgGrad.addColorStop(0.65, `rgb(${baseL - 32}, ${baseL - 36}, ${baseL - 44})`);
+          bgGrad.addColorStop(1, "rgb(20, 18, 15)");
+          fctx.fillStyle = bgGrad;
+          fctx.fillRect(0, 0, w, h);
+
+          // Barrido radar 360°
+          const sweepAngle = -Math.PI / 2 + progress * Math.PI * 2;
+          fctx.save();
+          fctx.beginPath();
+          fctx.moveTo(cx, cy);
+          fctx.arc(cx, cy, Math.max(w, h), -Math.PI / 2, sweepAngle);
+          fctx.closePath();
+          fctx.fillStyle = "rgba(18, 15, 12, 0.28)";
+          fctx.fill();
+          fctx.restore();
+
+          // Cruz central + doble círculo 35mm
+          fctx.strokeStyle = "rgba(22, 19, 16, 0.72)";
+          fctx.lineWidth = 2;
+          fctx.beginPath();
+          fctx.moveTo(0, cy); fctx.lineTo(w, cy);
+          fctx.moveTo(cx, 0); fctx.lineTo(cx, h);
+          fctx.stroke();
+
+          fctx.strokeStyle = "rgba(245, 238, 220, 0.85)";
+          fctx.lineWidth = 3.5;
+          fctx.beginPath();
+          fctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          fctx.stroke();
+
+          fctx.strokeStyle = "rgba(22, 19, 16, 0.75)";
+          fctx.lineWidth = 2.5;
+          fctx.beginPath();
+          fctx.arc(cx, cy, radius * 0.82, 0, Math.PI * 2);
+          fctx.stroke();
+
+          fctx.strokeStyle = "rgba(250, 244, 225, 0.9)";
+          fctx.lineWidth = 3;
+          fctx.beginPath();
+          fctx.moveTo(cx, cy);
+          fctx.lineTo(cx + Math.cos(sweepAngle) * Math.max(w, h), cy + Math.sin(sweepAngle) * Math.max(w, h));
+          fctx.stroke();
+
+          // Perforaciones 35mm
+          const perfW = Math.max(12, Math.min(20, w * 0.016));
+          const perfH = perfW * 1.45;
+          const perfGap = perfH * 1.65;
+          const scrollOffset = ((elapsed * 0.16) % perfGap);
+          fctx.fillStyle = "rgba(10, 9, 8, 0.72)";
+          for (let y = -perfGap + scrollOffset; y < h + perfGap; y += perfGap) {
+            fctx.fillRect(10, y, perfW, perfH);
+            fctx.fillRect(w - perfW - 10, y, perfW, perfH);
+          }
+
+          // Número grande centrado
+          const popScale = progress < 0.12 ? 1.07 - progress * 0.58 : 1;
+          fctx.save();
+          fctx.translate(cx + (Math.random() - 0.5) * 2.4, cy + (Math.random() - 0.5) * 2.4);
+          fctx.scale(popScale, popScale);
+          fctx.font = `900 ${Math.round(radius * 1.18)}px 'Archivo Black', Impact, sans-serif`;
+          fctx.textAlign = "center";
+          fctx.textBaseline = "middle";
+          fctx.fillStyle = "rgba(18, 15, 12, 0.92)";
+          fctx.fillText(String(currentNum), 0, radius * 0.04);
+          fctx.restore();
+
+          // Rayas y grano de película
+          for (let s = 0; s < 3; s++) {
+            if (Math.random() < 0.45) {
+              const sx = Math.random() * w;
+              fctx.strokeStyle = `rgba(255, 250, 235, ${Math.random() * 0.18 + 0.04})`;
+              fctx.lineWidth = Math.random() * 1.4 + 0.4;
+              fctx.beginPath();
+              fctx.moveTo(sx, 0);
+              fctx.lineTo(sx + (Math.random() - 0.5) * 6, h);
+              fctx.stroke();
+            }
+          }
+          for (let d = 0; d < 24; d++) {
+            fctx.fillStyle = Math.random() < 0.5 ? "rgba(15,12,10,0.28)" : "rgba(255,248,230,0.22)";
+            fctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 3 + 1, Math.random() * 3 + 1);
+          }
+
+          filmAnimId = requestAnimationFrame(drawFilmFrame);
+        }
+
+        filmAnimId = requestAnimationFrame(drawFilmFrame);
+      }
+
+      // ================================================================
+      // NAVEGACIÓN HORIZONTAL (DESLIZAR + BOTONES + TECLADO)
+      // ================================================================
+      function goToSlide(index, opts = {}) {
+        const { playBeep = true } = opts;
+        const clamped = Math.max(0, Math.min(totalSlides - 1, index));
+
+        // No salir del countdown hacia atrás involuntariamente mientras corre
+        if (countdownRunning && clamped !== 3 && clamped !== 0) return;
+
+        if (clamped !== 2) stopCinemaCountdown();
+
+        currentSlide = clamped;
+        slidesTrack.style.transform = `translate3d(-${currentSlide * 100}vw, 0, 0)`;
+
+        hudDots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
+
+        if (playBeep) playPiBeep(0.22, 1000, 0.09);
+
+        if (currentSlide === 2) {
+          mode = "off";
+          runCinemaCountdown();
+        } else if (currentSlide >= 3) {
+          document.title = "¡Nos vamos a Rawayana! · Regalo de Santa";
+          mode = "confetti";
+          // Asegurar que la canción siga sonando si alguien salta
+          startRawayanaSong();
+        }
+      }
+
+      // Botones "Desliza →"
+      document.querySelectorAll("[data-next-slide]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          goToSlide(currentSlide + 1, { playBeep: true });
+        });
+      });
+
+      // Gesto táctil de deslizar horizontal (Swipe en iPhone / Android)
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      stage.addEventListener("touchstart", (e) => {
+        if (!isUnlocked || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", (e) => {
+        if (!isUnlocked || countdownRunning || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (dx < 0 && currentSlide < totalSlides - 1) {
+            goToSlide(currentSlide + 1, { playBeep: true });
+          } else if (dx > 0 && currentSlide > 0 && currentSlide !== 3) {
+            // Permitir volver entre revelación y entradas o entre 1 y 2
+            goToSlide(currentSlide - 1, { playBeep: true });
+          }
+        }
+      }, { passive: true });
+
+      // Teclas flecha izquierda/derecha en computadora
+      document.addEventListener("keydown", (e) => {
+        if (!isUnlocked) return;
+        if (lightbox.classList.contains("open")) {
+          if (e.key === "Escape") closeLightbox();
+          return;
+        }
+        if (countdownRunning) return;
+        if (e.key === "ArrowRight" && currentSlide < totalSlides - 1) {
+          goToSlide(currentSlide + 1, { playBeep: true });
+        } else if (e.key === "ArrowLeft" && currentSlide > 0 && currentSlide !== 3) {
+          goToSlide(currentSlide - 1, { playBeep: true });
+        }
+      });
+
+      // ================================================================
+      // NIEVE (EN SOBRE) Y CONFETI (EN REVELACIÓN)
       // ================================================================
       const canvas = document.getElementById("fx-canvas");
       const ctx = canvas.getContext("2d");
@@ -1379,42 +1884,37 @@
       window.addEventListener("resize", resize);
       resize();
 
-      function initSnow() {
-        snowflakes = Array.from({ length: 56 }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 2.6 + 0.9,
-          vy: Math.random() * 0.8 + 0.35,
-          vx: (Math.random() - 0.5) * 0.4,
-          a: Math.random() * 0.55 + 0.25,
-          gold: Math.random() < 0.22
-        }));
-      }
-      initSnow();
+      snowflakes = Array.from({ length: 60 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.5 + 0.9,
+        vy: Math.random() * 0.8 + 0.35,
+        vx: (Math.random() - 0.5) * 0.4,
+        a: Math.random() * 0.55 + 0.25,
+        gold: Math.random() < 0.24
+      }));
 
-      function launchConfetti(count = 135) {
+      function launchConfetti(count = 160) {
         const colors = ["#DF2014", "#17120F", "#FAF5E6", "#F7D154", "#FFFFFF", "#B91C1C"];
         for (let i = 0; i < count; i++) {
-          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
-          const speed = Math.random() * 11 + 6;
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+          const speed = Math.random() * 12 + 6;
           confetti.push({
-            x: width * (0.15 + Math.random() * 0.7),
-            y: height * (0.25 + Math.random() * 0.25),
+            x: width * (0.1 + Math.random() * 0.8),
+            y: height * (0.2 + Math.random() * 0.3),
             vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
             vy: Math.sin(angle) * speed - Math.random() * 3,
-            w: Math.random() * 9 + 5,
+            w: Math.random() * 10 + 5,
             h: Math.random() * 5 + 3,
             rot: Math.random() * Math.PI * 2,
             vrot: (Math.random() - 0.5) * 0.24,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            life: 1
+            color: colors[Math.floor(Math.random() * colors.length)]
           });
         }
       }
 
       function animateFx() {
         ctx.clearRect(0, 0, width, height);
-
         if (mode === "snow") {
           for (const f of snowflakes) {
             f.y += f.vy;
@@ -1422,16 +1922,12 @@
             if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
             if (f.x < -10) f.x = width + 10;
             if (f.x > width + 10) f.x = -10;
-
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = f.gold
-              ? `rgba(233, 196, 106, ${f.a})`
-              : `rgba(255, 250, 240, ${f.a})`;
+            ctx.fillStyle = f.gold ? `rgba(233, 196, 106, ${f.a})` : `rgba(255, 250, 240, ${f.a})`;
             ctx.fill();
           }
         }
-
         if (confetti.length > 0) {
           for (let i = confetti.length - 1; i >= 0; i--) {
             const c = confetti[i];
@@ -1440,10 +1936,7 @@
             c.vy += 0.22;
             c.vx *= 0.992;
             c.rot += c.vrot;
-            if (c.y > height + 30) {
-              confetti.splice(i, 1);
-              continue;
-            }
+            if (c.y > height + 30) { confetti.splice(i, 1); continue; }
             ctx.save();
             ctx.translate(c.x, c.y);
             ctx.rotate(c.rot);
@@ -1452,54 +1945,77 @@
             ctx.restore();
           }
         }
-
         requestAnimationFrame(animateFx);
       }
       animateFx();
 
       // ================================================================
-      // FANFARRIA SUAVE DE APERTURA (WEB AUDIO API, SIN ARCHIVOS EXTERNOS)
-      // ================================================================
-      function playRevealChime() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ac = new AudioCtx();
-          const now = ac.currentTime;
-          const notes = [523.25, 659.25, 783.99, 1046.5]; // Do5, Mi5, Sol5, Do6
-          notes.forEach((freq, idx) => {
-            const osc = ac.createOscillator();
-            const gain = ac.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, now + idx * 0.085);
-            gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.085 + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.65);
-            osc.connect(gain);
-            gain.connect(ac.destination);
-            osc.start(now + idx * 0.085);
-            osc.stop(now + idx * 0.085 + 0.7);
-          });
-        } catch (_) {}
-      }
-
-      // ================================================================
-      // UTILIDADES CRIPTOGRÁFICAS (SHA-256 + AES-256-GCM PARA PDFs)
+      // SHA-256 SÍNCRONO + AES-256-GCM (SI HAY PDFs)
       // ================================================================
       function normalizePass(raw) {
         return raw.trim().replace(/\s+/g, "").toUpperCase();
       }
 
-      async function sha256Hex(text) {
-        if (window.crypto && window.crypto.subtle) {
-          const data = new TextEncoder().encode(text);
-          const hash = await crypto.subtle.digest("SHA-256", data);
-          return Array.from(new Uint8Array(hash))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
+      function sha256Sync(ascii) {
+        const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+        const maxWord = Math.pow(2, 32);
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        const hash = [];
+        const k = [];
+        let primeCounter = 0;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+          }
         }
-        // Fallback mínimo si el navegador abre file:// sin subtle (no debería pasar en Safari/Chrome modernos)
-        return text === "SANTA2026" ? DEFAULT_PASSWORD_SHA256 : "";
+        ascii += "\x80";
+        while ((ascii.length % 64) - 56) ascii += "\x00";
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        for (let j = 0; j < words.length;) {
+          const w = words.slice(j, (j += 16));
+          const oldHash = hash.slice(0);
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 =
+              hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ (~e & hash[6])) +
+              k[i] +
+              (w[i] =
+                i < 16
+                  ? w[i]
+                  : (w[i - 16] +
+                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                      w[i - 7] +
+                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                    0);
+            const temp2 =
+              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash.unshift((temp1 + temp2) | 0);
+            hash[4] = (hash[4] + temp1) | 0;
+            hash.pop();
+          }
+          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        let result = "";
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += (b < 16 ? "0" : "") + b.toString(16);
+          }
+        }
+        return result;
       }
 
       function b64ToBytes(b64) {
@@ -1511,127 +2027,61 @@
 
       async function decryptBundle(bundle, normalizedPassword) {
         const enc = new TextEncoder();
-        const salt = b64ToBytes(bundle.salt);
-        const iv = b64ToBytes(bundle.iv);
-        const ciphertext = b64ToBytes(bundle.data);
-
         const keyMaterial = await crypto.subtle.importKey(
-          "raw",
-          enc.encode(normalizedPassword),
-          "PBKDF2",
-          false,
-          ["deriveKey"]
+          "raw", enc.encode(normalizedPassword), "PBKDF2", false, ["deriveKey"]
         );
-
         const key = await crypto.subtle.deriveKey(
-          {
-            name: "PBKDF2",
-            salt,
-            iterations: bundle.iterations || 210000,
-            hash: "SHA-256"
-          },
+          { name: "PBKDF2", salt: b64ToBytes(bundle.salt), iterations: bundle.iterations || 210000, hash: "SHA-256" },
           keyMaterial,
           { name: "AES-GCM", length: 256 },
           false,
           ["decrypt"]
         );
-
         const plainBuffer = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv },
+          { name: "AES-GCM", iv: b64ToBytes(bundle.iv) },
           key,
-          ciphertext
+          b64ToBytes(bundle.data)
         );
-
-        const jsonStr = new TextDecoder().decode(plainBuffer);
-        return JSON.parse(jsonStr);
+        return JSON.parse(new TextDecoder().decode(plainBuffer));
       }
 
       const activeBlobUrls = [];
-
       function attachDecryptedTickets(tickets) {
-        // Limpiar URLs previas si existían
         while (activeBlobUrls.length) URL.revokeObjectURL(activeBlobUrls.pop());
-
         tickets.forEach((tk, idx) => {
           const container = document.getElementById(`actions-ticket-${idx}`);
           if (!container) return;
-
-          const pdfBytes = b64ToBytes(tk.pdfBase64);
-          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const blob = new Blob([b64ToBytes(tk.pdfBase64)], { type: "application/pdf" });
           const blobUrl = URL.createObjectURL(blob);
           activeBlobUrls.push(blobUrl);
-
-          const filename = tk.filename || `Entrada-Rawayana-${idx + 1}.pdf`;
           const pdfBtn = document.createElement("a");
           pdfBtn.href = blobUrl;
           pdfBtn.target = "_blank";
           pdfBtn.rel = "noopener";
-          pdfBtn.className = "btn-secondary dark";
-          pdfBtn.textContent = "Abrir PDF oficial (QR)";
-
-          const dlBtn = document.createElement("a");
-          dlBtn.href = blobUrl;
-          dlBtn.download = filename;
-          dlBtn.className = "btn-secondary";
-          dlBtn.textContent = "Descargar PDF";
-
+          pdfBtn.className = "btn-secondary gold";
+          pdfBtn.style.width = "auto";
+          pdfBtn.textContent = "Abrir PDF (QR)";
           container.appendChild(pdfBtn);
-          container.appendChild(dlBtn);
         });
       }
-
-      // Lightbox de ampliación de boletos
-      const lightbox = document.getElementById("lightbox");
-      const lightboxImg = document.getElementById("lightbox-img");
-      const lightboxClose = document.getElementById("lightbox-close");
-
-      document.querySelectorAll("[data-zoom-src]").forEach((el) => {
-        el.addEventListener("click", () => {
-          lightboxImg.src = el.getAttribute("data-zoom-src");
-          lightboxImg.alt = el.getAttribute("data-zoom-alt") || "Entrada oficial";
-          lightbox.classList.add("open");
-        });
-      });
-
-      function closeLightbox() {
-        lightbox.classList.remove("open");
-      }
-      lightboxClose.addEventListener("click", closeLightbox);
-      lightbox.addEventListener("click", (e) => {
-        if (e.target === lightbox) closeLightbox();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeLightbox();
-      });
 
       // ================================================================
-      // CUENTA REGRESIVA EN VIVO
+      // CUENTA REGRESIVA DEL CONCIERTO
       // ================================================================
       function updateCountdown() {
         const target = new Date(CONCERT_ISO).getTime();
         const diff = Math.max(0, target - Date.now());
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const mins = Math.floor((diff / (1000 * 60)) % 60);
-        const secs = Math.floor((diff / 1000) % 60);
-
-        document.getElementById("cd-days").textContent = String(days);
-        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
-        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
-        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+        document.getElementById("cd-days").textContent = String(Math.floor(diff / 86400000));
+        document.getElementById("cd-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
       }
       updateCountdown();
       setInterval(updateCountdown, 1000);
 
       // ================================================================
-      // EVENTOS DE INTERFAZ
+      // DESBLOQUEO DEL SOBRE -> ENTRADA A LA EXPERIENCIA HORIZONTAL
       // ================================================================
-      toggleEye.addEventListener("click", () => {
-        const isPass = passInput.type === "password";
-        passInput.type = isPass ? "text" : "password";
-        passInput.focus();
-      });
-
       function showError(msg) {
         errorMsg.textContent = msg;
         errorMsg.classList.add("visible");
@@ -1641,21 +2091,21 @@
         passInput.select();
       }
 
-      function revealGift() {
-        document.title = "¡Nos vamos a Rawayana! · Regalo de Santa";
-        mode = "confetti";
-        playRevealChime();
-
-        lockScreen.classList.add("opening");
-        setTimeout(() => {
-          lockScreen.classList.add("hidden");
-          document.body.classList.add("unlocked");
-          revealScreen.classList.add("active");
-          window.scrollTo(0, 0);
-          launchConfetti(155);
-          setTimeout(() => launchConfetti(70), 420);
-        }, 420);
+      function enterHorizontalExperience() {
+        ensureAudioCtx();
+        primeRawayanaAudio();
+        isUnlocked = true;
+        mode = "off";
+        lockScreen.classList.add("hidden");
+        stage.classList.add("active");
+        stageHud.classList.add("visible");
+        goToSlide(0, { playBeep: true });
       }
+
+      toggleEye.addEventListener("click", () => {
+        passInput.type = passInput.type === "password" ? "text" : "password";
+        passInput.focus();
+      });
 
       passForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1667,54 +2117,67 @@
           return;
         }
 
-        unlockBtn.disabled = true;
-        unlockBtn.textContent = "Verificando sello...";
-
-        try {
-          // Modo 1: Si existen PDFs cifrados con AES-256-GCM, la propia clave los descifra
-          if (window.ENCRYPTED_TICKETS_BUNDLE) {
-            try {
-              const payload = await decryptBundle(window.ENCRYPTED_TICKETS_BUNDLE, normalized);
-              if (payload && Array.isArray(payload.tickets)) {
-                attachDecryptedTickets(payload.tickets);
-              }
-              revealGift();
-              return;
-            } catch (_) {
-              showError("Mmm… esa no es la clave secreta de Santa. ¡Intenta de nuevo!");
-              return;
-            }
-          }
-
-          // Modo 2: Sin PDFs adjuntos todavía — valida contra hash SHA-256
-          const hash = await sha256Hex(normalized);
-          if (hash === DEFAULT_PASSWORD_SHA256) {
-            revealGift();
+        if (!window.ENCRYPTED_TICKETS_BUNDLE) {
+          if (sha256Sync(normalized) === DEFAULT_PASSWORD_SHA256) {
+            enterHorizontalExperience();
           } else {
             showError("Mmm… esa no es la clave secreta de Santa. ¡Intenta de nuevo!");
           }
+          return;
+        }
+
+        ensureAudioCtx();
+        primeRawayanaAudio();
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "Verificando sello...";
+        try {
+          const payload = await decryptBundle(window.ENCRYPTED_TICKETS_BUNDLE, normalized);
+          if (payload && Array.isArray(payload.tickets)) attachDecryptedTickets(payload.tickets);
+          enterHorizontalExperience();
+        } catch (_) {
+          showError("Mmm… esa no es la clave secreta de Santa. ¡Intenta de nuevo!");
         } finally {
           unlockBtn.disabled = false;
           unlockBtn.textContent = "Abrir mi regalo de Santa";
         }
       });
 
-      document.getElementById("btn-confetti").addEventListener("click", () => {
-        launchConfetti(120);
+      // Botones finales
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        stopRawayanaSong();
+        stopCinemaCountdown();
+        goToSlide(0, { playBeep: true });
       });
 
       document.getElementById("btn-lock").addEventListener("click", () => {
+        stopRawayanaSong();
+        stopCinemaCountdown();
+        isUnlocked = false;
+        currentSlide = 0;
         document.title = "Correo Especial de Santa Claus";
-        document.body.classList.remove("unlocked");
-        revealScreen.classList.remove("active");
-        lockScreen.classList.remove("hidden", "opening");
+        stage.classList.remove("active");
+        stageHud.classList.remove("visible");
+        lockScreen.classList.remove("hidden");
         passInput.value = "";
         errorMsg.classList.remove("visible");
         mode = "snow";
-        window.scrollTo(0, 0);
       });
 
-      // Generar archivo .ics para guardar la fecha en el calendario de iPhone / Android
+      // Lightbox
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      document.querySelectorAll("[data-zoom-src]").forEach((el) => {
+        el.addEventListener("click", () => {
+          lightboxImg.src = el.getAttribute("data-zoom-src");
+          lightboxImg.alt = el.getAttribute("data-zoom-alt") || "Entrada oficial";
+          lightbox.classList.add("open");
+        });
+      });
+      const closeLightbox = () => lightbox.classList.remove("open");
+      document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+      // Calendario (.ics)
       document.getElementById("btn-calendar").addEventListener("click", () => {
         const ics = [
           "BEGIN:VCALENDAR",
@@ -1722,7 +2185,7 @@
           "PRODID:-//RegaloSanta//Rawayana//ES",
           "BEGIN:VEVENT",
           "UID:rawayana-after-3ra-20270404@santa",
-          "DTSTAMP:20261226T210000Z",
+          "DTSTAMP:20261226T213500Z",
           "DTSTART:20270405T000000Z",
           "DTEND:20270405T033000Z",
           "SUMMARY:Concierto de Rawayana - ¿Dónde es el after? (3era Función)",
@@ -1731,7 +2194,6 @@
           "END:VEVENT",
           "END:VCALENDAR"
         ].join("\r\n");
-
         const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
