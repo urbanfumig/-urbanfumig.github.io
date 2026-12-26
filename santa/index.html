@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Correo Especial de Santa Claus</title>
+  <meta name="description" content="Tienes un sobre privado de Santa Claus para Deisy Nieto y Jesús Hurtado. Ingresa la clave secreta para abrir tu regalo." />
+  <meta property="og:title" content="Tienes un sobre de Santa Claus" />
+  <meta property="og:description" content="Para Deisy Nieto & Jesús Hurtado · Ingresa tu clave secreta para descubrir tu regalo de Navidad." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#19080A" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Navidad (Pantalla bloqueada) */
+      --xmas-bg: #150709;
+      --xmas-bg-2: #2B0B10;
+      --xmas-gold: #E9C46A;
+      --xmas-gold-soft: #F6DF9F;
+      --xmas-cream: #FBF4E6;
+      --xmas-red: #B91C1C;
+
+      /* Rawayana - ¿Dónde es el after? (Revelación) */
+      --rawa-mustard: #E4AE33;
+      --rawa-mustard-deep: #D49A22;
+      --rawa-red: #DF2014;
+      --rawa-red-dark: #A9150C;
+      --rawa-ink: #17120F;
+      --rawa-cream: #FAF5E6;
+      --rawa-white: #FFFDF7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--xmas-bg);
+      color: var(--xmas-cream);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.unlocked {
+      background: var(--rawa-mustard);
+      color: var(--rawa-ink);
+    }
+
+    /* ========================
+       CANVAS DE EFECTOS
+    ======================== */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ========================
+       PANTALLA 1: CARTA DE SANTA
+    ======================== */
+    #lock-screen {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(233, 196, 106, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(185, 28, 28, 0.28) 0%, transparent 50%),
+        linear-gradient(165deg, #160608 0%, #2B0B10 52%, #130608 100%);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    #lock-screen.opening {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    #lock-screen.hidden {
+      display: none;
+    }
+
+    .envelope-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #FBF4E4 0%, #F4E8CE 100%);
+      color: #201512;
+      border-radius: 22px;
+      padding: 36px 26px 30px;
+      border: 2px solid rgba(233, 196, 106, 0.7);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.55),
+        0 0 0 8px rgba(233, 196, 106, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Borde postal navideño superior e inferior */
+    .envelope-card::before,
+    .envelope-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #B91C1C 0 14px,
+        #FBF4E4 14px 24px,
+        #165B33 24px 38px,
+        #FBF4E4 38px 48px
+      );
+      opacity: 0.92;
+    }
+    .envelope-card::before { top: 0; }
+    .envelope-card::after { bottom: 0; }
+
+    .postmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8E1B1B;
+      border: 1.5px dashed rgba(142, 27, 27, 0.45);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin-bottom: 18px;
+      background: rgba(185, 28, 28, 0.05);
+    }
+
+    .wax-seal-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .wax-seal {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #E13A2F 0%, #A91616 62%, #6E0B0B 100%);
+      border: 3px solid #D9A74A;
+      box-shadow:
+        0 10px 22px rgba(110, 11, 11, 0.42),
+        inset 0 2px 6px rgba(255, 224, 150, 0.45),
+        inset 0 -4px 8px rgba(45, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: sealFloat 3.4s ease-in-out infinite;
+    }
+
+    .wax-seal svg {
+      width: 36px;
+      height: 36px;
+      fill: #F7DC94;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    }
+
+    @keyframes sealFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    .xmas-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #7D5D28;
+      margin-bottom: 6px;
+    }
+
+    .xmas-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(27px, 6.8vw, 34px);
+      line-height: 1.15;
+      color: #1D1210;
+      margin-bottom: 10px;
+    }
+
+    .xmas-recipients {
+      display: inline-block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #9E1B1B;
+      background: rgba(185, 28, 28, 0.08);
+      padding: 6px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .xmas-copy {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #4D3F37;
+      margin-bottom: 24px;
+    }
+
+    .pass-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 15px 46px 15px 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+      text-transform: uppercase;
+      color: #1D1210;
+      background: #FFFDF8;
+      border: 2px solid #D4BC8B;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pass-input::placeholder {
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-weight: 400;
+      color: #9C8B76;
+    }
+
+    .pass-input:focus {
+      border-color: #B91C1C;
+      box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.14);
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #7D6A58;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #C71F1F 0%, #961313 100%);
+      color: #FFF9EC;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(150, 19, 19, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .unlock-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .unlock-btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .error-msg {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #B91C1C;
+      margin-top: 2px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .error-msg.visible {
+      opacity: 1;
+    }
+
+    .xmas-footer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #84705B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* ========================
+       PANTALLA 2: REVELACIÓN RAWAYANA
+    ======================== */
+    #reveal-screen {
+      display: none;
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--rawa-mustard);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 240, 185, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(190, 120, 10, 0.35) 0%, transparent 45%);
+      color: var(--rawa-ink);
+      padding: 28px 16px 56px;
+      overflow: hidden;
+    }
+
+    #reveal-screen.active {
+      display: block;
+      animation: revealIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes revealIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grano de póster vintage igual al correo de Rawayana */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+      z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.75'/%3E%3C/svg%3E");
+    }
+
+    /* Cintas rojas decorativas del póster oficial */
+    .tape {
+      position: fixed;
+      width: 110px;
+      height: 15px;
+      background: var(--rawa-red);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .tape-1 { top: 24px; right: -22px; transform: rotate(-28deg); }
+    .tape-2 { top: 140px; left: -34px; transform: rotate(15deg); }
+    .tape-3 { bottom: 90px; left: -24px; transform: rotate(24deg); }
+    .tape-4 { bottom: 26px; right: -26px; transform: rotate(-18deg); }
+
+    .poster-container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Cabecera estilo póster */
+    .poster-header {
+      text-align: center;
+      width: 100%;
+      padding-top: 4px;
+    }
+
+    .santa-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--rawa-ink);
+      color: #F6CF65;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      box-shadow: 3px 3px 0 rgba(223, 32, 20, 0.85);
+    }
+
+    /* Wordmark RAWAYANA con líneas horizontales estilo tour */
+    .rawayana-logo {
+      width: min(350px, 92%);
+      height: auto;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .partner-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rawa-ink);
+      opacity: 0.82;
+    }
+
+    .partner-pill {
+      border: 1.5px solid var(--rawa-ink);
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: rgba(250, 245, 230, 0.45);
+    }
+
+    .kicker {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rawa-ink);
+      margin-bottom: 6px;
+    }
+
+    .hero-headline {
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: clamp(36px, 11vw, 56px);
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+      color: var(--rawa-red);
+      text-transform: uppercase;
+      -webkit-text-stroke: 2px var(--rawa-ink);
+      text-shadow: 4px 4px 0 var(--rawa-ink);
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 4vw, 18px);
+      font-weight: 700;
+      color: var(--rawa-ink);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+
+    /* Tarjeta principal del evento (match exacto al correo de Ticketmundo) */
+    .event-card {
+      width: 100%;
+      background: var(--rawa-cream);
+      border: 2.5px solid var(--rawa-ink);
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      box-shadow: 5px 5px 0 var(--rawa-ink);
+      text-align: left;
+    }
+
+    .event-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6B5D4D;
+      margin-bottom: 4px;
+    }
+
+    .event-tour {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(20px, 5.4vw, 25px);
+      line-height: 1.15;
+      color: var(--rawa-ink);
+      margin-bottom: 16px;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px dashed rgba(23, 18, 15, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--rawa-ink);
+    }
+
+    .meta-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(223, 32, 20, 0.12);
+      color: var(--rawa-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .event-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: rgba(228, 174, 51, 0.16);
+      border: 1.5px solid rgba(23, 18, 15, 0.18);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6B5D4D;
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 19px;
+      color: var(--rawa-ink);
+    }
+
+    /* Cuenta regresiva */
+    .countdown-wrap {
+      width: 100%;
+      text-align: center;
+    }
+
+    .countdown-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      color: var(--rawa-ink);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .cd-unit {
+      background: var(--rawa-ink);
+      color: var(--rawa-cream);
+      border-radius: 14px;
+      padding: 12px 6px 10px;
+      border: 2px solid var(--rawa-ink);
+      box-shadow: 3px 3px 0 rgba(223, 32, 20, 0.9);
+    }
+
+    .cd-num {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(22px, 6vw, 30px);
+      line-height: 1;
+      color: #F6CF65;
+    }
+
+    .cd-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* Sección de Tickets individuales */
+    .tickets-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-heading {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--rawa-ink);
+    }
+
+    .ticket {
+      position: relative;
+      background: #17120F;
+      border: 2.5px solid var(--rawa-ink);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--rawa-ink);
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .ticket:hover {
+      transform: translateY(-3px);
+      box-shadow: 8px 8px 0 var(--rawa-ink);
+    }
+
+    .ticket-visual-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      background: #14110F;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .ticket-visual-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 240, 180, 0.22) 48%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 240, 180, 0.16) 54%,
+        transparent 78%
+      );
+      transform: translateX(-130%);
+      transition: transform 0.75s ease;
+      pointer-events: none;
+    }
+
+    .ticket:hover .ticket-visual-wrap::after {
+      transform: translateX(130%);
+    }
+
+    .ticket-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .ticket-zoom-pill {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(23, 18, 15, 0.84);
+      color: #F6CF65;
+      border: 1.5px solid rgba(246, 207, 101, 0.55);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .ticket-footer-bar {
+      background: var(--rawa-cream);
+      padding: 14px 16px;
+      border-top: 2.5px solid var(--rawa-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticket-footer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ticket-footer-name {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 17px;
+      color: var(--rawa-ink);
+    }
+
+    .ticket-footer-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rawa-red);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Lightbox pantalla completa para ver la entrada en grande */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(12, 9, 8, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 960px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 78dvh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid rgba(246, 207, 101, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .lightbox-close {
+      background: var(--rawa-red);
+      color: #FFFDF7;
+      border: 2px solid #FFFDF7;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .ticket-top {
+      background: var(--rawa-ink);
+      color: var(--rawa-cream);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ticket-band {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: #F6CF65;
+    }
+
+    .ticket-badge {
+      background: var(--rawa-red);
+      color: #FFFDF7;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ticket-body {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ticket-holder-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .holder-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7A6855;
+      margin-bottom: 2px;
+    }
+
+    .holder-name {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(21px, 5.5vw, 26px);
+      color: var(--rawa-ink);
+      line-height: 1.1;
+    }
+
+    .holder-role {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rawa-red);
+      margin-top: 3px;
+    }
+
+    .ticket-num {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(228, 174, 51, 0.25);
+      border: 1.5px solid var(--rawa-ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    /* Separador perforado tipo boleto real */
+    .ticket-perf {
+      position: relative;
+      height: 1px;
+      border-top: 2px dashed rgba(23, 18, 15, 0.28);
+      margin: 2px -20px;
+    }
+
+    .ticket-perf::before,
+    .ticket-perf::after {
+      content: "";
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--rawa-mustard);
+      border: 2.5px solid var(--rawa-ink);
+    }
+
+    .ticket-perf::before { left: -12px; }
+    .ticket-perf::after { right: -12px; }
+
+    .ticket-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      font-size: 13px;
+    }
+
+    .td-k {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7A6855;
+    }
+
+    .td-v {
+      font-weight: 700;
+      color: var(--rawa-ink);
+      margin-top: 1px;
+    }
+
+    .ticket-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn-pdf {
+      flex: 1;
+      min-width: 190px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--rawa-ink);
+      background: var(--rawa-red);
+      color: #FFFDF7;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--rawa-ink);
+      text-decoration: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-pdf:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--rawa-ink);
+    }
+
+    .btn-pdf:active {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--rawa-ink);
+    }
+
+    .pdf-note {
+      width: 100%;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #4D3F35;
+      background: rgba(228, 174, 51, 0.16);
+      border: 1.5px solid rgba(23, 18, 15, 0.15);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    /* Carta de Santa */
+    .santa-letter {
+      width: 100%;
+      background: var(--rawa-cream);
+      border: 2.5px solid var(--rawa-ink);
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      box-shadow: 5px 5px 0 var(--rawa-ink);
+      text-align: center;
+    }
+
+    .letter-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rawa-red-dark);
+      margin-bottom: 10px;
+    }
+
+    .letter-text {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #362B24;
+      margin-bottom: 14px;
+    }
+
+    .letter-sign {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--rawa-ink);
+    }
+
+    /* Botonera final */
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--rawa-ink);
+      background: var(--rawa-cream);
+      color: var(--rawa-ink);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--rawa-ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--rawa-ink);
+    }
+
+    .btn-secondary.dark {
+      background: var(--rawa-ink);
+      color: #F6CF65;
+    }
+
+    .tiny-footer {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(23, 18, 15, 0.72);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 420px) {
+      .envelope-card { padding: 32px 18px 26px; }
+      .event-card, .santa-letter { padding: 18px 16px; }
+      .ticket-body { padding: 16px 15px 14px; }
+      .ticket-perf { margin: 2px -15px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================
+       PANTALLA 1: CARTA SELLADA DE SANTA CLAUS (BLOQUEADA)
+  ====================================================== -->
+  <main id="lock-screen">
+    <section class="envelope-card" id="envelope-card" aria-label="Sobre secreto de Santa Claus">
+      <div class="postmark">
+        <span>★</span>
+        <span>Polo Norte · Entrega Especial</span>
+        <span>★</span>
+      </div>
+
+      <div class="wax-seal-wrap">
+        <div class="wax-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2l2.6 5.8 6.4.6-4.8 4.2 1.4 6.2L12 15.6 6.4 18.8l1.4-6.2L3 8.4l6.4-.6L12 2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="xmas-eyebrow">Regalo de Navidad</p>
+      <h1 class="xmas-title">Tienes un sobre de Santa Claus</h1>
+      <div class="xmas-recipients">Para: Deisy Nieto &amp; Jesús Hurtado</div>
+
+      <p class="xmas-copy">
+        Santa dejó algo muy especial reservado para ustedes dos.<br />
+        Escribe la <strong>clave secreta</strong> para romper el sello y descubrir tu regalo.
+      </p>
+
+      <form class="pass-form" id="pass-form" autocomplete="off">
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="pass-input"
+            class="pass-input"
+            placeholder="Escribe la clave secreta..."
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+          />
+          <button type="button" class="toggle-eye" id="toggle-eye" aria-label="Mostrar u ocultar clave">
+            <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" class="unlock-btn" id="unlock-btn">
+          Abrir mi regalo de Santa
+        </button>
+        <div class="error-msg" id="error-msg" role="alert"></div>
+      </form>
+
+      <div class="xmas-footer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Sobre privado protegido con clave</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       PANTALLA 2: REVELACIÓN RAWAYANA — ¿DÓNDE ES EL AFTER?
+  ====================================================== -->
+  <section id="reveal-screen" aria-live="polite">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="tape tape-1" aria-hidden="true"></div>
+    <div class="tape tape-2" aria-hidden="true"></div>
+    <div class="tape tape-3" aria-hidden="true"></div>
+    <div class="tape tape-4" aria-hidden="true"></div>
+
+    <div class="poster-container">
+      <!-- Encabezado oficial del regalo -->
+      <header class="poster-header">
+        <div class="santa-ribbon">★ Regalo Confirmado de Santa Claus ★</div>
+
+        <!-- Logo RAWAYANA con textura de líneas horizontales inspirada en el póster del tour -->
+        <svg class="rawayana-logo" viewBox="0 0 540 86" role="img" aria-label="RAWAYANA">
+          <defs>
+            <pattern id="rawa-stripes" width="10" height="7" patternUnits="userSpaceOnUse">
+              <rect width="10" height="4.2" fill="#17120F" />
+            </pattern>
+          </defs>
+          <text
+            x="270"
+            y="68"
+            text-anchor="middle"
+            font-family="'Archivo Black', Impact, sans-serif"
+            font-size="74"
+            letter-spacing="4"
+            fill="url(#rawa-stripes)"
+            stroke="#17120F"
+            stroke-width="1.4"
+          >RAWAYANA</text>
+        </svg>
+
+        <div class="partner-badges">
+          <span class="partner-pill">Ticketmundo · Yummy</span>
+          <span class="partner-pill">58 Nation</span>
+        </div>
+
+        <p class="kicker">¡Sorpresa de Navidad, Deisy y Jesús!</p>
+        <h2 class="hero-headline">¡YA TIENEN SUS ENTRADAS!</h2>
+        <p class="hero-sub">
+          Santa ya reservó sus puestos para cantar y bailar en vivo en el Estadio Monumental.
+        </p>
+      </header>
+
+      <!-- Tarjeta de detalles del concierto -->
+      <article class="event-card">
+        <div class="event-label">Sus entradas son para</div>
+        <div class="event-tour">¿Dónde es el after? · 3era Función</div>
+
+        <div class="event-meta">
+          <div class="meta-row">
+            <span class="meta-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </span>
+            <span>Domingo 04 de abril de 2027 · 8:00 PM</span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <span>Estadio Monumental Simón Bolívar · Caracas</span>
+          </div>
+        </div>
+
+        <div class="event-stats">
+          <div class="stat-box">
+            <div class="stat-label">Estado</div>
+            <div class="stat-val" style="color: var(--rawa-red);">CONFIRMADO</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Entradas</div>
+            <div class="stat-val">2 PASES VIP FAMILIA</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cuenta regresiva -->
+      <div class="countdown-wrap" aria-label="Cuenta regresiva para el concierto">
+        <div class="countdown-title">Cuenta regresiva para el concierto</div>
+        <div class="countdown-grid">
+          <div class="cd-unit">
+            <div class="cd-num" id="cd-days">---</div>
+            <div class="cd-lbl">Días</div>
+          </div>
+          <div class="cd-unit">
+            <div class="cd-num" id="cd-hours">--</div>
+            <div class="cd-lbl">Horas</div>
+          </div>
+          <div class="cd-unit">
+            <div class="cd-num" id="cd-mins">--</div>
+            <div class="cd-lbl">Min</div>
+          </div>
+          <div class="cd-unit">
+            <div class="cd-num" id="cd-secs">--</div>
+            <div class="cd-lbl">Seg</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entradas personalizadas (diseño coleccionable HD) -->
+      <div class="tickets-section" id="tickets-section">
+        <h3 class="section-heading">Sus Entradas Oficiales</h3>
+
+        <!-- Entrada 1: Deisy Nieto -->
+        <article class="ticket" data-ticket-index="0">
+          <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-deisy.jpg" data-zoom-alt="Entrada Oficial Rawayana - Deisy Nieto">
+            <img
+              src="./assets/entrada-deisy.jpg"
+              alt="Entrada Oficial de Rawayana para Deisy Nieto"
+              class="ticket-img"
+              loading="eager"
+            />
+            <span class="ticket-zoom-pill">Tocar para ampliar</span>
+          </div>
+
+          <div class="ticket-footer-bar">
+            <div class="ticket-footer-head">
+              <div>
+                <div class="ticket-footer-name">Deisy Nieto</div>
+                <div class="ticket-footer-sub">Pase 01 · Invitada Especial</div>
+              </div>
+              <span class="ticket-badge">Confirmada</span>
+            </div>
+
+            <div class="ticket-actions" id="actions-ticket-0">
+              <a href="./assets/entrada-deisy.jpg" download="Entrada-Rawayana-Deisy-Nieto.jpg" class="btn-pdf">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Guardar entrada de Deisy
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Entrada 2: Jesús Hurtado -->
+        <article class="ticket" data-ticket-index="1">
+          <div class="ticket-visual-wrap" data-zoom-src="./assets/entrada-jesus.jpg" data-zoom-alt="Entrada Oficial Rawayana - Jesús Hurtado">
+            <img
+              src="./assets/entrada-jesus.jpg"
+              alt="Entrada Oficial de Rawayana para Jesús Hurtado"
+              class="ticket-img"
+              loading="eager"
+            />
+            <span class="ticket-zoom-pill">Tocar para ampliar</span>
+          </div>
+
+          <div class="ticket-footer-bar">
+            <div class="ticket-footer-head">
+              <div>
+                <div class="ticket-footer-name">Jesús Hurtado</div>
+                <div class="ticket-footer-sub">Pase 02 · Invitado Especial</div>
+              </div>
+              <span class="ticket-badge">Confirmada</span>
+            </div>
+
+            <div class="ticket-actions" id="actions-ticket-1">
+              <a href="./assets/entrada-jesus.jpg" download="Entrada-Rawayana-Jesus-Hurtado.jpg" class="btn-pdf">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Guardar entrada de Jesús
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Lightbox para ver el boleto en pantalla completa -->
+      <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de entrada">
+        <div class="lightbox-inner">
+          <img src="" alt="" class="lightbox-img" id="lightbox-img" />
+          <button type="button" class="lightbox-close" id="lightbox-close">Cerrar vista</button>
+        </div>
+      </div>
+
+      <!-- Carta de Santa Claus -->
+      <article class="santa-letter">
+        <h3 class="letter-title">Una nota desde el Polo Norte</h3>
+        <p class="letter-text">
+          Deisy y Jesús: este año se merecían un recuerdo para toda la vida.
+          Preparen la garganta y las mejores vibras, porque el domingo 4 de abril nos vemos en el
+          Estadio Monumental para disfrutar juntos a <strong>Rawayana</strong>.
+        </p>
+        <div class="letter-sign">— Con todo el cariño, Santa Claus (y un cómplice muy especial)</div>
+      </article>
+
+      <!-- Acciones útiles -->
+      <div class="bottom-actions">
+        <button type="button" class="btn-secondary dark" id="btn-calendar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Guardar en mi calendario
+        </button>
+
+        <button type="button" class="btn-secondary" id="btn-confetti">
+          Lanzar más confeti
+        </button>
+
+        <button type="button" class="btn-secondary" id="btn-lock">
+          Volver a cerrar el sobre
+        </button>
+      </div>
+
+      <p class="tiny-footer">
+        No hace falta imprimir tus entradas · Cada código QR es único y personal
+      </p>
+    </div>
+  </section>
+
+  <!--
+    Si Ricardo cifra los PDFs con `empaquetar_pdfs.py`, se genera `tickets-cifrados.js`
+    (con los PDFs cifrados en AES-256-GCM; nadie puede ver los QR sin escribir la contraseña).
+  -->
+  <script src="./tickets-cifrados.js" onerror="window.__NO_ENCRYPTED_BUNDLE = true;"></script>
+
+  <script>
+    (() => {
+      // ================================================================
+      // CONFIGURACIÓN DE CLAVE (SHA-256 en minúsculas del texto normalizado)
+      // Clave inicial por defecto: SANTA2026
+      // (Se normaliza quitando espacios y pasando a MAYÚSCULAS)
+      // ================================================================
+      const DEFAULT_PASSWORD_SHA256 = "1ddc64db576bdc6d50914dcbb551952c2c0ce93341e9cd925a72c57f6f6dd4bc";
+      const CONCERT_ISO = "2027-04-04T20:00:00-04:00";
+
+      const lockScreen = document.getElementById("lock-screen");
+      const revealScreen = document.getElementById("reveal-screen");
+      const envelopeCard = document.getElementById("envelope-card");
+      const passForm = document.getElementById("pass-form");
+      const passInput = document.getElementById("pass-input");
+      const toggleEye = document.getElementById("toggle-eye");
+      const errorMsg = document.getElementById("error-msg");
+      const unlockBtn = document.getElementById("unlock-btn");
+
+      // ================================================================
+      // CANVAS DE NIEVE (EN BLOQUEO) Y CONFETI (AL DESBLOQUEAR)
+      // ================================================================
+      const canvas = document.getElementById("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0;
+      let mode = "snow";
+      let snowflakes = [];
+      let confetti = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function initSnow() {
+        snowflakes = Array.from({ length: 56 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.6 + 0.9,
+          vy: Math.random() * 0.8 + 0.35,
+          vx: (Math.random() - 0.5) * 0.4,
+          a: Math.random() * 0.55 + 0.25,
+          gold: Math.random() < 0.22
+        }));
+      }
+      initSnow();
+
+      function launchConfetti(count = 135) {
+        const colors = ["#DF2014", "#17120F", "#FAF5E6", "#F7D154", "#FFFFFF", "#B91C1C"];
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+          const speed = Math.random() * 11 + 6;
+          confetti.push({
+            x: width * (0.15 + Math.random() * 0.7),
+            y: height * (0.25 + Math.random() * 0.25),
+            vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
+            vy: Math.sin(angle) * speed - Math.random() * 3,
+            w: Math.random() * 9 + 5,
+            h: Math.random() * 5 + 3,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.24,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+      }
+
+      function animateFx() {
+        ctx.clearRect(0, 0, width, height);
+
+        if (mode === "snow") {
+          for (const f of snowflakes) {
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.y * 0.012) * 0.25;
+            if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
+            if (f.x < -10) f.x = width + 10;
+            if (f.x > width + 10) f.x = -10;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = f.gold
+              ? `rgba(233, 196, 106, ${f.a})`
+              : `rgba(255, 250, 240, ${f.a})`;
+            ctx.fill();
+          }
+        }
+
+        if (confetti.length > 0) {
+          for (let i = confetti.length - 1; i >= 0; i--) {
+            const c = confetti[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            c.vy += 0.22;
+            c.vx *= 0.992;
+            c.rot += c.vrot;
+            if (c.y > height + 30) {
+              confetti.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+            ctx.restore();
+          }
+        }
+
+        requestAnimationFrame(animateFx);
+      }
+      animateFx();
+
+      // ================================================================
+      // FANFARRIA SUAVE DE APERTURA (WEB AUDIO API, SIN ARCHIVOS EXTERNOS)
+      // ================================================================
+      function playRevealChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ac = new AudioCtx();
+          const now = ac.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // Do5, Mi5, Sol5, Do6
+          notes.forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.085 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.65);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + idx * 0.085);
+            osc.stop(now + idx * 0.085 + 0.7);
+          });
+        } catch (_) {}
+      }
+
+      // ================================================================
+      // UTILIDADES CRIPTOGRÁFICAS (SHA-256 + AES-256-GCM PARA PDFs)
+      // ================================================================
+      function normalizePass(raw) {
+        return raw.trim().replace(/\s+/g, "").toUpperCase();
+      }
+
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const data = new TextEncoder().encode(text);
+          const hash = await crypto.subtle.digest("SHA-256", data);
+          return Array.from(new Uint8Array(hash))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        // Fallback mínimo si el navegador abre file:// sin subtle (no debería pasar en Safari/Chrome modernos)
+        return text === "SANTA2026" ? DEFAULT_PASSWORD_SHA256 : "";
+      }
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function decryptBundle(bundle, normalizedPassword) {
+        const enc = new TextEncoder();
+        const salt = b64ToBytes(bundle.salt);
+        const iv = b64ToBytes(bundle.iv);
+        const ciphertext = b64ToBytes(bundle.data);
+
+        const keyMaterial = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(normalizedPassword),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+
+        const key = await crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt,
+            iterations: bundle.iterations || 210000,
+            hash: "SHA-256"
+          },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+
+        const plainBuffer = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          key,
+          ciphertext
+        );
+
+        const jsonStr = new TextDecoder().decode(plainBuffer);
+        return JSON.parse(jsonStr);
+      }
+
+      const activeBlobUrls = [];
+
+      function attachDecryptedTickets(tickets) {
+        // Limpiar URLs previas si existían
+        while (activeBlobUrls.length) URL.revokeObjectURL(activeBlobUrls.pop());
+
+        tickets.forEach((tk, idx) => {
+          const container = document.getElementById(`actions-ticket-${idx}`);
+          if (!container) return;
+
+          const pdfBytes = b64ToBytes(tk.pdfBase64);
+          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const blobUrl = URL.createObjectURL(blob);
+          activeBlobUrls.push(blobUrl);
+
+          const filename = tk.filename || `Entrada-Rawayana-${idx + 1}.pdf`;
+          const pdfBtn = document.createElement("a");
+          pdfBtn.href = blobUrl;
+          pdfBtn.target = "_blank";
+          pdfBtn.rel = "noopener";
+          pdfBtn.className = "btn-secondary dark";
+          pdfBtn.textContent = "Abrir PDF oficial (QR)";
+
+          const dlBtn = document.createElement("a");
+          dlBtn.href = blobUrl;
+          dlBtn.download = filename;
+          dlBtn.className = "btn-secondary";
+          dlBtn.textContent = "Descargar PDF";
+
+          container.appendChild(pdfBtn);
+          container.appendChild(dlBtn);
+        });
+      }
+
+      // Lightbox de ampliación de boletos
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxClose = document.getElementById("lightbox-close");
+
+      document.querySelectorAll("[data-zoom-src]").forEach((el) => {
+        el.addEventListener("click", () => {
+          lightboxImg.src = el.getAttribute("data-zoom-src");
+          lightboxImg.alt = el.getAttribute("data-zoom-alt") || "Entrada oficial";
+          lightbox.classList.add("open");
+        });
+      });
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+      }
+      lightboxClose.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+
+      // ================================================================
+      // CUENTA REGRESIVA EN VIVO
+      // ================================================================
+      function updateCountdown() {
+        const target = new Date(CONCERT_ISO).getTime();
+        const diff = Math.max(0, target - Date.now());
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("cd-days").textContent = String(days);
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // ================================================================
+      // EVENTOS DE INTERFAZ
+      // ================================================================
+      toggleEye.addEventListener("click", () => {
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        passInput.focus();
+      });
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add("visible");
+        envelopeCard.classList.remove("shake");
+        void envelopeCard.offsetWidth;
+        envelopeCard.classList.add("shake");
+        passInput.select();
+      }
+
+      function revealGift() {
+        document.title = "¡Nos vamos a Rawayana! · Regalo de Santa";
+        mode = "confetti";
+        playRevealChime();
+
+        lockScreen.classList.add("opening");
+        setTimeout(() => {
+          lockScreen.classList.add("hidden");
+          document.body.classList.add("unlocked");
+          revealScreen.classList.add("active");
+          window.scrollTo(0, 0);
+          launchConfetti(155);
+          setTimeout(() => launchConfetti(70), 420);
+        }, 420);
+      }
+
+      passForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorMsg.classList.remove("visible");
+
+        const normalized = normalizePass(passInput.value);
+        if (!normalized) {
+          showError("Escribe la clave secreta para abrir el sobre.");
+          return;
+        }
+
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "Verificando sello...";
+
+        try {
+          // Modo 1: Si existen PDFs cifrados con AES-256-GCM, la propia clave los descifra
+          if (window.ENCRYPTED_TICKETS_BUNDLE) {
+            try {
+              const payload = await decryptBundle(window.ENCRYPTED_TICKETS_BUNDLE, normalized);
+              if (payload && Array.isArray(payload.tickets)) {
+                attachDecryptedTickets(payload.tickets);
+              }
+              revealGift();
+              return;
+            } catch (_) {
+              showError("Mmm… esa no es la clave secreta de Santa. ¡Intenta de nuevo!");
+              return;
+            }
+          }
+
+          // Modo 2: Sin PDFs adjuntos todavía — valida contra hash SHA-256
+          const hash = await sha256Hex(normalized);
+          if (hash === DEFAULT_PASSWORD_SHA256) {
+            revealGift();
+          } else {
+            showError("Mmm… esa no es la clave secreta de Santa. ¡Intenta de nuevo!");
+          }
+        } finally {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = "Abrir mi regalo de Santa";
+        }
+      });
+
+      document.getElementById("btn-confetti").addEventListener("click", () => {
+        launchConfetti(120);
+      });
+
+      document.getElementById("btn-lock").addEventListener("click", () => {
+        document.title = "Correo Especial de Santa Claus";
+        document.body.classList.remove("unlocked");
+        revealScreen.classList.remove("active");
+        lockScreen.classList.remove("hidden", "opening");
+        passInput.value = "";
+        errorMsg.classList.remove("visible");
+        mode = "snow";
+        window.scrollTo(0, 0);
+      });
+
+      // Generar archivo .ics para guardar la fecha en el calendario de iPhone / Android
+      document.getElementById("btn-calendar").addEventListener("click", () => {
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//RegaloSanta//Rawayana//ES",
+          "BEGIN:VEVENT",
+          "UID:rawayana-after-3ra-20270404@santa",
+          "DTSTAMP:20261226T210000Z",
+          "DTSTART:20270405T000000Z",
+          "DTEND:20270405T033000Z",
+          "SUMMARY:Concierto de Rawayana - ¿Dónde es el after? (3era Función)",
+          "LOCATION:Estadio Monumental Simón Bolívar, Caracas",
+          "DESCRIPTION:Regalo de Navidad de Santa Claus para Deisy Nieto y Jesús Hurtado. ¡Nos vamos a Rawayana!",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Concierto-Rawayana-4-Abril-2027.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      });
+    })();
+  </script>
+</body>
+</html>
