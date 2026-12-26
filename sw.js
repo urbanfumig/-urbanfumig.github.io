@@ -1,4 +1,4 @@
-const CACHE = 'uf-pitch-v17';
+const CACHE = 'uf-pitch-v18';
 const ASSETS = [
   './',
   './index.html',
