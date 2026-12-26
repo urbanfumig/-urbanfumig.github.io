@@ -602,6 +602,31 @@
       display: block;
     }
 
+    .audio-gate-btn {
+      position: absolute;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 28px;
+      border-radius: 999px;
+      border: 3px solid #F6CF65;
+      background: rgba(223, 32, 20, 0.96);
+      color: #FFFDF7;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(14px, 2.4vw, 19px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72), 0 0 0 8px rgba(246, 207, 101, 0.22);
+      animation: gatePulse 1.3s ease-in-out infinite;
+    }
+    .audio-gate-btn.visible { display: inline-flex; }
+    @keyframes gatePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
     .countdown-caption {
       position: absolute;
       bottom: 26px;
@@ -1061,7 +1086,8 @@
   <div class="cinema-flash" id="cinema-flash" aria-hidden="true"></div>
 
   <!-- Audio con mezcla cinematográfica: 0..10s bajito, 10.00s EXPLOTA AL 100% -->
-  <audio id="rawayana-audio" src="./assets/se-presta-drop.m4a" preload="auto" loop playsinline></audio>
+  <audio id="rawayana-audio" src="./assets/se-presta-drop.m4a?v=3" preload="auto" loop playsinline></audio>
+  <audio id="pi-audio" src="data:audio/wav;base64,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" preload="auto" playsinline></audio>
 
   <!-- HUD superior: la música SOLO aparece cuando salen las entradas en 10.00s -->
   <header class="stage-hud" id="stage-hud">
@@ -1222,7 +1248,10 @@
       <!-- SLIDE 3: COUNTDOWN 35MM 10..1 (MÚSICA BAJITA, SIN SPOILER DE RAWAYANA ARRIBA) -->
       <section class="slide slide-countdown" data-slide="2">
         <canvas id="film-canvas"></canvas>
-        <div class="countdown-caption">★ Escucha... prepárate para la sorpresa ★</div>
+        <button type="button" class="audio-gate-btn" id="audio-gate-btn">
+          <span>▶ Toca aquí para activar el sonido</span>
+        </button>
+        <div class="countdown-caption" id="countdown-caption">★ Sube el volumen · Escucha... ★</div>
       </section>
 
       <!-- SLIDE 4: ¡EXPLOSIÓN EN EL SEGUNDO 10.00! SALEN DIRECTO LAS ENTRADAS -->
@@ -1380,6 +1409,9 @@
       const ticketCard1 = document.getElementById("ticket-card-1");
 
       const rawayanaAudio = document.getElementById("rawayana-audio");
+      const piAudio = document.getElementById("pi-audio");
+      const audioGateBtn = document.getElementById("audio-gate-btn");
+      const countdownCaption = document.getElementById("countdown-caption");
       const musicPill = document.getElementById("music-pill");
       const musicToggle = document.getElementById("music-toggle");
 
@@ -1390,114 +1422,27 @@
       let filmAnimId = null;
 
       // ================================================================
-      // WEB AUDIO: PITIDO CLÁSICO DE CINE "PI!" (1000 Hz) + PROYECTOR
+      // PITIDO "PI!" DE DESLIZA POR <audio> HTML5 (SUENA EN IPHONE AUNQUE
+      // ESTE EN MODO SILENCIO, SIN DEPENDER DE WEB AUDIO API)
       // ================================================================
-      let sharedAudioCtx = null;
-
-      function ensureAudioCtx() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-        if (sharedAudioCtx.state === "suspended") {
-          sharedAudioCtx.resume().catch(() => {});
-        }
-        return sharedAudioCtx;
-      }
-
-      function playPiBeep(volume = 0.22, freq = 1000, duration = 0.085) {
-        const ac = ensureAudioCtx();
-        if (!ac) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.007);
-        gain.gain.setValueAtTime(volume, now + duration - 0.014);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      }
-
-      let projectorNode = null;
-      function startProjectorHum() {
-        const ac = ensureAudioCtx();
-        if (!ac || projectorNode) return;
-        const bufferSize = ac.sampleRate * 2;
-        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          const framePulse = (i % Math.floor(ac.sampleRate / 24)) < 32 ? 0.20 : 0.035;
-          data[i] = (Math.random() * 2 - 1) * framePulse;
-        }
-        const noise = ac.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        const filter = ac.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 340;
-        filter.Q.value = 1.4;
-        const gain = ac.createGain();
-        gain.gain.value = 0.04;
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ac.destination);
-        noise.start();
-        projectorNode = { noise, gain };
-      }
-
-      function stopProjectorHum() {
-        if (!projectorNode) return;
-        try { projectorNode.noise.stop(); } catch (_) {}
-        projectorNode = null;
+      function playPiBeep() {
+        if (!piAudio) return;
+        try {
+          piAudio.pause();
+          piAudio.currentTime = 0;
+          piAudio.volume = 1.0;
+          const p = piAudio.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
       }
 
       // ================================================================
-      // AUDIO DE RAWAYANA ("SE PRESTA" CON DROP HORNEADO EN 10.00s)
+      // AUDIO DE RAWAYANA (CON LOS 10 "PI" Y EXPLOSION EN 10.00s HORNEADOS)
       // ================================================================
       function syncMusicUI() {
         const playing = rawayanaAudio && !rawayanaAudio.paused && !rawayanaAudio.ended;
         musicPill.classList.toggle("playing", playing);
         musicToggle.textContent = playing ? "Pausar" : "Escuchar";
-      }
-
-      function primeRawayanaAudio() {
-        if (!rawayanaAudio) return;
-        rawayanaAudio.muted = true;
-        rawayanaAudio.volume = 1.0;
-        const p = rawayanaAudio.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            rawayanaAudio.pause();
-            rawayanaAudio.currentTime = 0;
-            rawayanaAudio.muted = false;
-          }).catch(() => { rawayanaAudio.muted = false; });
-        } else {
-          rawayanaAudio.pause();
-          rawayanaAudio.currentTime = 0;
-          rawayanaAudio.muted = false;
-        }
-      }
-
-      function startSongFromZero(showPill = false) {
-        if (!rawayanaAudio) return;
-        if (showPill) musicPill.classList.add("visible");
-        else musicPill.classList.remove("visible");
-
-        rawayanaAudio.muted = false;
-        rawayanaAudio.volume = 1.0;
-        try { rawayanaAudio.currentTime = 0; } catch (_) {}
-        const p = rawayanaAudio.play();
-        if (p && typeof p.then === "function") {
-          p.then(syncMusicUI).catch(syncMusicUI);
-        } else {
-          syncMusicUI();
-        }
       }
 
       function stopRawayanaSong() {
@@ -1527,19 +1472,20 @@
       });
 
       // ================================================================
-      // COUNTDOWN 35MM 10..1 SINCRONIZADO AL MILISEGUNDO CON currentTime
-      // (0.00s..10.00s -> en 10.00s EXPLOTA LA CANCIÓN Y SALEN LAS ENTRADAS)
+      // COUNTDOWN 35MM 10..1 SINCRONIZADO AL SAMPLE CON se-presta-drop.m4a
+      // (Los 10 "PI" y la musica bajita estan dentro del archivo 0..10s,
+      //  y en 10.00s EXPLOTA al 100% justo cuando salen las entradas)
       // ================================================================
       const filmCanvas = document.getElementById("film-canvas");
       const fctx = filmCanvas.getContext("2d");
 
       function stopCinemaCountdown() {
         countdownRunning = false;
+        audioGateBtn.classList.remove("visible");
         if (filmAnimId) {
           cancelAnimationFrame(filmAnimId);
           filmAnimId = null;
         }
-        stopProjectorHum();
       }
 
       function triggerDropReveal() {
@@ -1548,20 +1494,18 @@
         // Flash blanco de película JUSTO en el segundo 10.00
         cinemaFlash.classList.add("boom");
 
-        // Cambio instantáneo (snap) al Slide 3 (Entradas) en el mismo golpe del beat
         slidesTrack.classList.add("snap-drop");
         goToSlide(3, { playBeep: false });
         void slidesTrack.offsetWidth;
         slidesTrack.classList.remove("snap-drop");
 
-        // Animación pop-in de las dos entradas
         ticketCard0.classList.remove("pop-in");
         ticketCard1.classList.remove("pop-in-2");
         void ticketCard0.offsetWidth;
         ticketCard0.classList.add("pop-in");
         ticketCard1.classList.add("pop-in-2");
 
-        // Recién AHORA mostramos el título de Rawayana — Se Presta arriba (cero spoilers antes!)
+        // Recien AHORA aparece Rawayana — Se Presta arriba (cero spoilers durante el 10..1)
         musicPill.classList.add("visible");
         syncMusicUI();
 
@@ -1570,23 +1514,44 @@
         setTimeout(() => cinemaFlash.classList.remove("boom"), 140);
       }
 
+      function attemptStartCountdownAudio() {
+        if (!rawayanaAudio) return;
+        audioGateBtn.classList.remove("visible");
+        countdownCaption.textContent = "★ Cargando sonido... ★";
+        rawayanaAudio.muted = false;
+        rawayanaAudio.volume = 1.0;
+        try { rawayanaAudio.currentTime = 0; } catch (_) {}
+
+        const p = rawayanaAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            audioGateBtn.classList.remove("visible");
+            countdownCaption.textContent = "★ Escucha... prepárate para la sorpresa ★";
+            syncMusicUI();
+          }).catch(() => {
+            // Si el cel bloqueo el autoplay (ej. por swipe), mostramos boton directo sin correr mudo
+            audioGateBtn.classList.add("visible");
+            countdownCaption.textContent = "★ Toca el botón rojo para activar el sonido ★";
+          });
+        }
+      }
+
+      audioGateBtn.addEventListener("click", () => {
+        attemptStartCountdownAudio();
+      });
+
       function runCinemaCountdown() {
         stopCinemaCountdown();
         countdownRunning = true;
 
-        // CERO spoilers: ocultamos cualquier referencia a Rawayana mientras cuenta del 10 al 1
+        // CERO spoilers durante el conteo
         musicPill.classList.remove("visible");
         document.title = "Correo Especial de Santa Claus";
 
-        // Arranca el audio desde 0.00s (suena bajito del 0 al 10 y explota al 100% en 10.00s)
-        startSongFromZero(false);
-        startProjectorHum();
+        // Arrancar DIRECTO el audio dentro del mismo clic del usuario
+        attemptStartCountdownAudio();
 
-        const fallbackStart = performance.now();
-        let audioLocked = false;
-        let lastStep = -1;
-
-        function drawFilmFrame(now) {
+        function drawFilmFrame() {
           if (!countdownRunning) return;
 
           const w = (filmCanvas.width = window.innerWidth);
@@ -1595,37 +1560,18 @@
           const cy = h / 2;
           const radius = Math.min(w, h) * 0.32;
 
-          // Sincronía EXACTA al reloj real de la canción (currentTime)
-          const audioT = rawayanaAudio ? rawayanaAudio.currentTime : 0;
-          if (audioT > 0.02) audioLocked = true;
+          // El reloj visual esta 100% amarrado al currentTime real de la cancion
+          const t = (rawayanaAudio && !rawayanaAudio.paused) ? rawayanaAudio.currentTime : 0;
 
-          // Mientras hace micro-buffer (<0.5s) mantenemos 0; si el dispositivo bloqueara
-          // totalmente el audio tras 0.65s usamos fallback de reloj para nunca congelar la pantalla
-          let t = 0;
-          if (audioLocked) {
-            t = audioT;
-          } else {
-            const wallSec = (now - fallbackStart) / 1000;
-            t = wallSec > 0.65 ? (wallSec - 0.65) : 0;
-          }
-
-          // ¡MOMENTO EXACTO 10.00s -> EXPLOSIÓN DE VOLUMEN + SALEN LAS ENTRADAS!
           if (t >= DROP_SECONDS) {
             triggerDropReveal();
             return;
           }
 
-          const stepIndex = Math.min(9, Math.floor(t)); // 0..9 -> 10..1 (1.00s exacto por número)
+          const stepIndex = Math.min(9, Math.floor(t)); // 0..9 -> 10..1
           const progress = t - Math.floor(t);
           const currentNum = 10 - stepIndex;
 
-          // Pitido PI exactamente en cada cambio de número (10, 9, 8, ..., 1)
-          if (stepIndex !== lastStep && (audioLocked || t > 0)) {
-            lastStep = stepIndex;
-            playPiBeep(0.15, 1000, 0.075);
-          }
-
-          // Fondo celuloide 35mm con parpadeo de lámpara
           const flicker = (Math.random() - 0.5) * 14;
           const baseL = 136 + flicker;
           const bgGrad = fctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, Math.max(w, h) * 0.72);
@@ -1734,7 +1680,7 @@
 
         hudDots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
 
-        if (playBeep) playPiBeep(0.22, 1000, 0.085);
+        if (playBeep && clamped !== 2) playPiBeep();
 
         if (currentSlide < 3) {
           // Mantener sin spoiler en Slides 0, 1 y 2
@@ -2021,8 +1967,6 @@
       }
 
       function enterHorizontalExperience() {
-        ensureAudioCtx();
-        primeRawayanaAudio();
         isUnlocked = true;
         mode = "off";
         lockScreen.classList.add("hidden");
@@ -2055,8 +1999,6 @@
           return;
         }
 
-        ensureAudioCtx();
-        primeRawayanaAudio();
         unlockBtn.disabled = true;
         unlockBtn.textContent = "Verificando sello...";
         try {
